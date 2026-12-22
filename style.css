@@ -1,0 +1,2849 @@
+/* ==========================================================================
+   HEXATRIUM - DESIGN SYSTEM (Lavender & Violet Theme)
+   ========================================================================== */
+
+:root {
+    /* Palette "Lavande & Violet" - Harmonieux et visible */
+    --bg-gradient-start: #9575cd;
+    /* Lavande profond */
+    --bg-gradient-end: #512da8;
+    /* Violet intense */
+
+    --board-bg: rgba(69, 39, 160, 0.85);
+    /* Bleu-Violet profond */
+    --cell-light: #d1c4e9;
+    /* Lavande très clair */
+    --cell-dark: #b39ddb;
+    /* Lavande moyen */
+    --cell-hover: #ffca28;
+    /* Ambre (Contraste complémentaire) */
+    --Historique: hsla(204, 47%, 67%, 0.822);
+
+
+    --glass-bg: rgba(255, 255, 255, 0.15);
+    --glass-border: rgba(255, 255, 255, 0.3);
+
+    /* Couleurs sémantiques */
+    --color-move: #69f0ae;
+    /* Vert Menthe */
+    --color-capture: #ff5252;
+    /* Rouge vif */
+    --color-exchange: #e040fb;
+    /* Fuchsia/Magenta */
+    --color-opp-cover: #ffab40;
+    /* Orange (Immobilisation) */
+    --color-own-cover: #448aff;
+    /* Bleu Azur */
+
+    /* --- PROPORTIONS DORÉES DES PILES (Dégression du Nombre d'Or : 100% -> 61.8% -> 38.2%) --- */
+    /* Anciennes valeurs Φ :
+    --stack-layer-top: 38px;
+    --stack-layer-mid: 23.5px;
+    --stack-layer-base: 14.5px;         
+    --stack-double-inner: 23.5px;
+    */
+    /* Valeurs de test : */
+    --stack-layer-top: 38px;
+    /* 38 px 100% : Sommet de pile */
+    --stack-layer-mid: 22px;
+    /* 23.5 px Étage intermédiaire ou Nymphe couverte */
+    --stack-layer-base: 12px;
+    /* 12 px Étage de base au cœur de la pile */
+    --stack-double-inner: 22px;
+    /* 20 px Pièce couverte dans une pile de 2 (Nymphe) */
+    --stack-inner-offset-y: 5px;
+    /* Décalage vertical vers le bas pour dégager le sommet du cône */
+    --stack-base-cone-offset-y: 2.5px;
+    /* Abaissement optique de la sphère de base dans un cône intermédiaire (triples piles ACB) */
+}
+
+/* Mode Classique réversible (44.7% / 23.7%) */
+body.classic-stacks {
+    --stack-double-inner: 14px;
+    --stack-layer-mid: 17px;
+    --stack-layer-base: 9px;
+    --stack-inner-offset-y: 2.5px;
+    --stack-base-cone-offset-y: 2px;
+}
+
+body {
+    font-family: 'Outfit', 'Segoe UI', sans-serif;
+    background: radial-gradient(circle at center, var(--bg-gradient-start), var(--bg-gradient-end));
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 100vh;
+    margin: 0;
+    padding: 8px 20px 20px 20px;
+    overflow-x: hidden;
+}
+
+h1 {
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: 3.3rem;
+    /* Majestueux */
+    font-weight: 700;
+    letter-spacing: 4px;
+    /* Espacement romain */
+    text-transform: uppercase;
+    margin-top: 0px;
+    margin-bottom: 4px;
+    text-align: center;
+
+    /* Effet Or Métallique Ancien */
+    background: linear-gradient(to bottom,
+            #bf953f,
+            #fcf6ba,
+            #b38728,
+            #fbf5b7,
+            #aa771c);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+
+    /* Ombre portée pour détacher du fond */
+    filter: drop-shadow(0 2px 0px rgba(0, 0, 0, 0.5));
+    text-shadow: none;
+    /* Remplacé par le filter pour compatibilité gradient */
+}
+
+/* Sous-titre Mythologique Triagon : Meduse, Protee et l'Hydre de Lerne */
+.game-subtitle {
+    font-family: 'Cinzel', 'Cinzel Decorative', serif;
+    font-size: 0.92rem;
+    /* Calibre a ~24.5% de la taille du titre (4rem) */
+    font-weight: 600;
+    letter-spacing: 3.5px;
+    /* Interlettrage noble elargi */
+    text-transform: uppercase;
+    color: #dfba73;
+    margin-top: 0;
+    margin-bottom: 10px;
+    text-align: center;
+    white-space: nowrap;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.game-subtitle .subtitle-sep {
+    color: #b88628;
+    font-size: 0.7em;
+    vertical-align: middle;
+    opacity: 0.85;
+    margin: 0 8px;
+}
+
+#quitBtn {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(5px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+#quitBtn:hover {
+    background: rgba(255, 82, 82, 0.3);
+    border-color: rgba(255, 82, 82, 0.5);
+    color: #fff;
+    transform: scale(1.1);
+    box-shadow: 0 0 15px rgba(255, 82, 82, 0.4);
+}
+
+/* ==========================================================================
+   PLATEAU HEXAGONAL
+   ========================================================================== */
+
+#chessboard {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 14px 18px 20px 18px;
+    background: var(--board-bg);
+    backdrop-filter: blur(8px);
+    border-radius: 40px;
+    box-shadow:
+        0 20px 60px rgba(0, 0, 0, 0.5),
+        inset 0 0 0 2px rgba(255, 255, 255, 0.15);
+    margin: 8px 0;
+    transform-style: preserve-3d;
+    perspective: 1000px;
+}
+
+.hex-row {
+    display: flex;
+    justify-content: center;
+    margin-bottom: -18px;
+}
+
+.hex-row:last-child {
+    margin-bottom: 0;
+}
+
+.square {
+    width: 70px;
+    height: 81px;
+    margin: 0 2px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    position: relative;
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    transition: all 0.2s ease-out;
+    background-color: var(--cell-dark);
+    box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.1);
+}
+
+.square.light {
+    background-color: var(--cell-light);
+}
+
+.square.dark {
+    background-color: var(--cell-dark);
+}
+
+.square:hover {
+    background-color: var(--cell-hover) !important;
+    transform: scale(1.1);
+    z-index: 100;
+}
+
+.square.selected {
+    background-color: #ffca28 !important;
+    box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.2);
+}
+
+/* Indices de mouvement (Détaillés) */
+.square.move-hint {
+    background-color: var(--color-move) !important;
+    opacity: 0.9;
+}
+
+.square.capture-hint {
+    background-color: var(--color-capture) !important;
+    animation: pulse-agressive 1s infinite;
+}
+
+.square.exchange-hint {
+    background-color: var(--color-exchange) !important;
+    animation: pulse-gentle 1.5s infinite;
+}
+
+.square.opp-cover-hint {
+    background-color: var(--color-opp-cover) !important;
+}
+
+.square.cover-hint {
+    /* Own Cover */
+    background-color: var(--color-own-cover) !important;
+}
+
+/* KO FORBIDDEN HINT - Case interdite par la règle du Ko */
+.square.ko-forbidden-hint {
+    background-color: rgba(233, 30, 99, 0.45) !important;
+    box-shadow: inset 0 0 15px rgba(255, 64, 129, 0.9), 0 0 10px rgba(233, 30, 99, 0.6) !important;
+    animation: pulse-ko-forbidden 1.2s infinite ease-in-out;
+    cursor: not-allowed !important;
+}
+
+@keyframes pulse-ko-forbidden {
+    0% {
+        transform: scale(0.98);
+        box-shadow: inset 0 0 10px rgba(255, 64, 129, 0.6);
+    }
+
+
+    50% {
+        transform: scale(1.05);
+        box-shadow: inset 0 0 22px rgba(255, 64, 129, 1.0), 0 0 12px rgba(233, 30, 99, 0.8);
+    }
+
+    100% {
+        transform: scale(0.98);
+        box-shadow: inset 0 0 10px rgba(255, 64, 129, 0.6);
+    }
+}
+
+/* Badge de statut Ko dans le bandeau de jeu */
+.ko-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(233, 30, 99, 0.18);
+    color: #ff80ab;
+    border: 1px solid rgba(233, 30, 99, 0.5);
+    border-radius: 12px;
+    padding: 2px 8px;
+    font-size: 0.82em;
+    font-weight: bold;
+    margin-left: 8px;
+    vertical-align: middle;
+    animation: pulse-badge 2s infinite ease-in-out;
+}
+
+@keyframes pulse-badge {
+
+    0%,
+    100% {
+        opacity: 0.85;
+    }
+
+    50% {
+        opacity: 1;
+        border-color: #ff4081;
+    }
+}
+
+.square.last-move {
+    /* Surlignage Vert Menthe (Couleur du pas simple --color-move) sans déformation de cellule */
+    background-color: rgba(105, 240, 174, 0.45) !important;
+    box-shadow: inset 0 0 20px rgba(105, 240, 174, 0.9), inset 0 0 8px rgba(255, 255, 255, 0.7) !important;
+    animation: pulse-last-move-mint 2s infinite ease-in-out;
+    z-index: 5;
+}
+
+@keyframes pulse-last-move-mint {
+    0% {
+        box-shadow: inset 0 0 16px rgba(105, 240, 174, 0.75), inset 0 0 6px rgba(255, 255, 255, 0.5);
+    }
+
+
+    50% {
+        box-shadow: inset 0 0 32px rgba(105, 240, 174, 1.0), inset 0 0 14px rgba(255, 255, 255, 0.9);
+    }
+
+    100% {
+        box-shadow: inset 0 0 16px rgba(105, 240, 174, 0.75), inset 0 0 6px rgba(255, 255, 255, 0.5);
+    }
+}
+
+@keyframes pulse-agressive {
+    0% {
+        transform: scale(1);
+    }
+
+
+    50% {
+        transform: scale(1.08);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* CHECK HIGHLIGHT (Scarlet Red) - Écarlate */
+.square.check-highlight {
+    /* Use inset shadow for border to avoid layout shift (dislocation) */
+    box-shadow:
+        inset 0 0 0 2px #ff1744,
+        inset 0 0 30px rgba(255, 23, 68, 0.9),
+        0 0 10px rgba(255, 23, 68, 0.7) !important;
+    animation: pulse-danger 1.5s infinite ease-in-out;
+    z-index: 5;
+}
+
+/* MATE HIGHLIGHT (Carmine Red) - Mat */
+.square.mate-highlight {
+    background-color: #960018 !important;
+    /* Carmine Red */
+    box-shadow:
+        inset 0 0 0 3px #ff0000,
+        inset 0 0 50px rgba(150, 0, 24, 1.0),
+        0 0 20px rgba(255, 0, 0, 0.8) !important;
+    animation: pulse-mate 0.8s infinite alternate ease-in-out;
+    z-index: 6;
+}
+
+@keyframes pulse-danger {
+    0% {
+        box-shadow:
+            inset 0 0 0 2px rgba(255, 23, 68, 0.7),
+            inset 0 0 20px rgba(255, 23, 68, 0.7);
+    }
+
+    50% {
+        box-shadow:
+            inset 0 0 0 3px rgba(255, 23, 68, 1),
+            inset 0 0 45px rgba(255, 23, 68, 1);
+    }
+
+    100% {
+        box-shadow:
+            inset 0 0 0 2px rgba(255, 23, 68, 0.7),
+            inset 0 0 20px rgba(255, 23, 68, 0.7);
+    }
+}
+
+@keyframes pulse-mate {
+    0% {
+        transform: scale(1);
+        filter: brightness(1);
+    }
+
+    100% {
+        transform: scale(1.05);
+        filter: brightness(1.5);
+    }
+}
+
+/* PAT HIGHLIGHT (Apple Green) - Serein */
+.square.pat-highlight {
+    box-shadow:
+        inset 0 0 0 2px #76ff03,
+        inset 0 0 30px rgba(118, 255, 3, 0.7),
+        0 0 10px rgba(118, 255, 3, 0.5) !important;
+    animation: pulse-serene 3s infinite ease-in-out;
+    z-index: 5;
+}
+
+@keyframes pulse-serene {
+    0% {
+        box-shadow:
+            inset 0 0 0 2px rgba(118, 255, 3, 0.5),
+            inset 0 0 20px rgba(118, 255, 3, 0.5);
+        opacity: 0.9;
+    }
+
+    50% {
+        box-shadow:
+            inset 0 0 0 3px rgba(118, 255, 3, 0.8),
+            inset 0 0 40px rgba(118, 255, 3, 0.8);
+        opacity: 1;
+    }
+
+    100% {
+        box-shadow:
+            inset 0 0 0 2px rgba(118, 255, 3, 0.5),
+            inset 0 0 20px rgba(118, 255, 3, 0.5);
+        opacity: 0.9;
+    }
+}
+
+@keyframes pulse-gentle {
+    0% {
+        transform: scale(1);
+        opacity: 0.9;
+    }
+
+    50% {
+        transform: scale(0.95);
+        opacity: 0.7;
+    }
+
+    100% {
+        transform: scale(1);
+        opacity: 0.9;
+    }
+}
+
+/* ==========================================================================
+   PIÈCES 3D
+   ========================================================================== */
+
+.piece {
+    width: 38px;
+    height: 38px;
+    position: relative;
+    pointer-events: none;
+    filter: drop-shadow(1px 3px 4px rgba(0, 0, 0, 0.4));
+    transition: transform 0.3s ease;
+    z-index: 10;
+}
+
+/* --- Matériaux --- */
+
+.piece.white-piece {
+    --base-color: #f5f5f5;
+    --shadow-color: #e0e0e0;
+    /* Beaucoup plus clair pour éviter le gris */
+    --highlight: #ffffff;
+}
+
+.piece.black-piece {
+    --base-color: #1a2327;
+    /* Obsidienne (Plus sombre) */
+    --shadow-color: #000000;
+    /* Noir pur */
+    --highlight: #37474f;
+    /* Reflets Bleu-Gris sombre (pas blanc !) */
+}
+
+.piece.grey-piece {
+    --base-color: #757575;
+    /* Gris Moyen "Métal" */
+    --shadow-color: #424242;
+    /* Gris Foncé */
+    --highlight: #bdbdbd;
+    /* Argenté */
+}
+
+/* --- Formes --- */
+
+/* 1. SPHÈRE */
+.shape-ball {
+    top: var(--ball-cube-offset-y, 2.5px);
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, var(--highlight), var(--base-color) 50%, var(--shadow-color) 90%);
+}
+
+/* 2. CUBE */
+.shape-cube,
+.shape-a,
+.shape-k {
+    top: var(--ball-cube-offset-y, 2.5px);
+    border-radius: 4px;
+    background: linear-gradient(135deg, var(--highlight) 0%, var(--base-color) 50%, var(--shadow-color) 100%);
+    box-shadow: inset 1px 1px 2px rgba(255, 255, 255, 0.4);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+/* 3. CÔNE (Revu pour whiteness & non-clipping des halos/cages) */
+.piece.shape-cone {
+    width: 36px;
+    background: transparent;
+    border: none;
+}
+
+.piece.shape-cone::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    /* Ajustement des stops du gradient pour réduire la zone d'ombre grise */
+    background: conic-gradient(from 180deg at 50% 100%,
+            var(--shadow-color) -25deg,
+            var(--base-color) 0deg,
+            var(--highlight) 50deg,
+            var(--base-color) 100deg,
+            var(--shadow-color) 125deg);
+    clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+    border-radius: 0 0 6px 6px;
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* Cas Spécial : CÔNE GRIS (Plus clair pour contraste vs Noir) */
+.piece.grey-piece.shape-cone {
+    --base-color: #bdbdbd;
+    /* Gris Argent Clair */
+    --shadow-color: #757575;
+    /* Gris Moyen (pas noir) */
+    --highlight: #eeeeee;
+    /* Presque Blanc */
+}
+
+/* 4. SWAP / OMNISWAP : LE SCEAU D'HERMÈS (FILIGRANE HEXAGONAL DIAPHANE - PLATINE & BLEU MÉTAL DISCRET) */
+.piece.shape-omni {
+    width: 38px;
+    height: 44px;
+    position: relative;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* Ombre discrète et sobre (se fond dans la dalle) */
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35)) drop-shadow(0 0 3px rgba(56, 189, 248, 0.25));
+    animation: pulse-hex-portal 6s infinite ease-in-out;
+    transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+/* Anneau hexagonal évidé : Châssis platine & bleu métal en filigrane fin */
+.piece.shape-omni::before,
+.mirror-hermes-seal::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    /* Tracé d'un hexagone évidé : contour extérieur régulier puis contour intérieur en retrait */
+    clip-path: polygon(
+            /* Contour externe */
+            50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%, 50% 0%,
+            /* Pont vers l'intérieur & contour interne (évidement diaphane) */
+            50% 9%, 10% 29%, 10% 71%, 50% 91%, 90% 71%, 90% 29%, 50% 9%,
+            50% 0%);
+    background: conic-gradient(from 0deg at 50% 50%,
+            #f8fafc 0deg,
+            #94a3b8 45deg,
+            #38bdf8 90deg,
+            #475569 135deg,
+            #0284c7 180deg,
+            #f8fafc 225deg,
+            #38bdf8 270deg,
+            #334155 315deg,
+            #f8fafc 360deg);
+    z-index: 1;
+}
+
+/* Voile central diaphane : transparence cristalline révélant la dalle sous-jacente */
+.piece.shape-omni::after,
+.mirror-hermes-seal::after {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    background: radial-gradient(circle at 50% 50%,
+            rgba(255, 255, 255, 0.15) 0%,
+            rgba(56, 189, 248, 0.10) 35%,
+            rgba(30, 58, 138, 0.05) 70%,
+            transparent 95%);
+    z-index: 2;
+    pointer-events: none;
+}
+
+/* Pulsation très lente et feutrée (respiration d'Hermès) */
+@keyframes pulse-hex-portal {
+    0% {
+        opacity: 0.88;
+        filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35)) drop-shadow(0 0 2px rgba(56, 189, 248, 0.2));
+    }
+
+    50% {
+        opacity: 1;
+        filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 6px rgba(125, 211, 252, 0.45));
+    }
+
+    100% {
+        opacity: 0.88;
+        filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35)) drop-shadow(0 0 2px rgba(56, 189, 248, 0.2));
+    }
+}
+
+/* Sceau d'Hermès (ex-OmniSwap) pour figurer les cases rebonds / visées virtuelles du Miroir K4 */
+.mirror-hermes-seal {
+    width: 48px;
+    height: 55px;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4)) drop-shadow(0 0 4px rgba(56, 189, 248, 0.35));
+    animation: pulse-hex-portal 4s infinite ease-in-out;
+}
+
+
+/* --- Gestion des Piles --- */
+.stacked-piece {
+    transform: translateY(-4px) scale(1.02);
+    /* Standard elevation shadow (Liseré moved to the inner piece) */
+    filter: drop-shadow(2px 6px 8px rgba(0, 0, 0, 0.6)) !important;
+    z-index: 20;
+}
+
+/* --- INDICATEUR DE PIÈCE COUVERTE (MINI) --- */
+.inner-piece {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: var(--stack-double-inner, 20px);
+    height: var(--stack-double-inner, 20px);
+    z-index: 30;
+    pointer-events: none;
+    transition: width 0.25s ease, height 0.25s ease, transform 0.25s ease;
+    /* NO filter/shadow here to stay razor sharp */
+}
+
+/* Abaissement optique exclusif sous un Cône pour dégager son apex triangulaire */
+.shape-cone .inner-piece {
+    transform: translate(-50%, calc(-50% + var(--stack-inner-offset-y, 3.5px)));
+}
+
+/* Abaissement optique exclusif de la Sphère de base au cœur d'un Cône intermédiaire (triples piles de sommet Cube : ACB) */
+.middle-piece.inner-c~.base-piece.inner-b {
+    transform: translate(-50%, calc(-50% + var(--stack-base-cone-offset-y, 2.5px)));
+}
+
+.inner-piece.inner-c {
+    background: conic-gradient(from 180deg at 50% 100%,
+            var(--shadow-color) -25deg,
+            var(--base-color) 0deg,
+            var(--highlight) 50deg,
+            var(--base-color) 100deg,
+            var(--shadow-color) 125deg);
+    clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+    border-radius: 0 0 2px 2px;
+}
+
+.inner-piece.inner-k,
+.inner-piece.inner-a {
+    border-radius: 2px;
+    background: linear-gradient(135deg, var(--highlight) 0%, var(--base-color) 50%, var(--shadow-color) 100%);
+}
+
+.inner-piece.inner-b {
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, var(--highlight), var(--base-color) 50%, var(--shadow-color) 90%);
+}
+
+.inner-piece.inner-g {
+    clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+    background: linear-gradient(135deg, var(--highlight) 0%, var(--base-color) 40%, var(--shadow-color) 100%);
+}
+
+/* Couleurs des Mini-Pièces (Liserés Raz-de-marée directionnels) */
+.inner-piece.white-inner {
+    --base-color: #f5f5f5;
+    --shadow-color: #e0e0e0;
+    --highlight: #ffffff;
+    /* Black liseré for white pieces using multi-shadow to follow clipped shape */
+    filter:
+        drop-shadow(1px 0px 0px #000) drop-shadow(-1px 0px 0px #000) drop-shadow(0px 1px 0px #000) drop-shadow(0px -1px 0px #000);
+}
+
+.inner-piece.black-inner {
+    --base-color: #1a2327;
+    --shadow-color: #000000;
+    --highlight: #37474f;
+    /* White liseré for black pieces */
+    filter:
+        drop-shadow(1px 0px 0px #fff) drop-shadow(-1px 0px 0px #fff) drop-shadow(0px 1px 0px #fff) drop-shadow(0px -1px 0px #fff);
+}
+
+.inner-piece.grey-inner {
+    --base-color: #757575;
+    --shadow-color: #424242;
+    --highlight: #bdbdbd;
+    /* White liseré for grey pieces */
+    filter:
+        drop-shadow(1px 0px 0px #fff) drop-shadow(-1px 0px 0px #fff) drop-shadow(0px 1px 0px #fff) drop-shadow(0px -1px 0px #fff);
+}
+
+/* Cas Spécial : Le CÔNE & GOLEM (Layering) */
+.inner-piece.black-inner.inner-c,
+.inner-piece.black-inner.inner-g {
+    background: #ffffff !important;
+    filter: none !important;
+}
+
+.inner-piece.white-inner.inner-c,
+.inner-piece.white-inner.inner-g {
+    background: #000000 !important;
+    filter: none !important;
+}
+
+.inner-piece.inner-c::after,
+.inner-piece.inner-g::after {
+    content: '';
+    position: absolute;
+    inset: 1.5px;
+    z-index: 1;
+    background: inherit;
+    /* Fallback */
+}
+
+.inner-piece.inner-c::after {
+    background: conic-gradient(from 180deg at 50% 100%, var(--shadow-color) -25deg, var(--base-color) 0deg, var(--highlight) 50deg, var(--base-color) 100deg, var(--shadow-color) 125deg);
+    clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+}
+
+.inner-piece.inner-g::after {
+    background: linear-gradient(135deg, var(--highlight) 0%, var(--base-color) 40%, var(--shadow-color) 100%);
+    clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+}
+
+/* Historique */
+#history-list {
+    margin-top: 1rem;
+    flex: 1 1 0%;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding-right: 5px;
+}
+
+#history-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+#history-list::-webkit-scrollbar-track {
+    background: rgba(49, 27, 146, 0.08);
+}
+
+#history-list::-webkit-scrollbar-thumb {
+    background: rgba(49, 27, 146, 0.28);
+    border-radius: 3px;
+}
+
+#history-list::-webkit-scrollbar-thumb:hover {
+    background: rgba(49, 27, 146, 0.45);
+}
+
+.history-panel {
+    /* background-color: var(--cell-dark);  #b39ddb : couleur exacte de la case B1 et des colonnes B, D, F, H */
+    background-color: var(--Historique);
+    /* #b39ddb : couleur exacte de la case B1 et des colonnes B, D, F, H */
+    padding: 1rem;
+    border-radius: 12px;
+    margin-top: 0;
+    box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.12), 0 4px 15px rgba(0, 0, 0, 0.25);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    text-align: left;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    box-sizing: border-box;
+    color: #1e1b4b;
+}
+
+.history-panel h3 {
+    margin: 0;
+    color: #311b92;
+    font-weight: 700;
+}
+
+.history-panel .btn-toggle-notation {
+    background: rgba(49, 27, 146, 0.12) !important;
+    border: 1px solid rgba(49, 27, 146, 0.3) !important;
+    color: #311b92 !important;
+    font-weight: 600;
+}
+
+.history-panel .btn-toggle-notation:hover {
+    background: rgba(49, 27, 146, 0.22) !important;
+}
+
+/* BADGES DE PILE (Obsolètes, rendus discrets ou supprimés par le code JS) */
+.is-covering::after {
+    /* Le badge en bas à droite est conservé si besoin, 
+       mais le code JS ne mettra plus les classes stack-same/stack-mixed */
+    content: '';
+    display: none;
+    /* Masqué par défaut si pas de classe spécifique */
+}
+
+/* ==========================================================================
+   SCOREBOARD & UI
+   ========================================================================== */
+
+/* ==========================================================================
+   LAYOUT GLOBLAL
+   ========================================================================== */
+
+.game-layout {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: center;
+    gap: clamp(12px, 1.8vw, 25px);
+    width: 100%;
+    max-width: 1600px;
+    margin-top: 0px;
+}
+
+.control-grid select {
+    padding: 10px;
+    border-radius: 8px;
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.control-grid select:hover {
+    border-color: rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.15);
+}
+
+/* Softer contrast for dropdown lists */
+.control-grid select option {
+    background-color: #4a5568;
+    /* Softer Slate Gray */
+    color: #ffffff;
+    padding: 10px;
+}
+
+/* Specific colors for different dropdowns (overrides) */
+#aiLevel {
+    background: rgba(255, 100, 0, 0.2);
+}
+
+#scenarioSelect {
+    background: rgba(100, 50, 150, 0.3);
+}
+
+.center-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 0 0 auto;
+}
+
+.side-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-height: 0;
+}
+
+.left-panel {
+    /* width: 360px; -> OLD Ref */
+    width: 360px;
+    /* Agrandissement pour le synoptique et l'historique */
+    flex-shrink: 0;
+    align-self: flex-start;
+}
+
+.right-panel {
+    width: 390px;
+    max-width: 100%;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-sizing: border-box;
+}
+
+/* Panel gauche: Synoptique */
+.synoptic-card {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 20px;
+    padding: 20px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.synoptic-card h3 {
+    margin: 0 0 15px 0;
+    /* font-weight: 300; */
+    font-weight: 600;
+    color: #d1c4e9;
+    text-transform: uppercase;
+    font-size: 1rem;
+    letter-spacing: 1px;
+}
+
+.synoptic-img {
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+    display: block;
+    mix-blend-mode: normal;
+}
+
+
+/* ==========================================================================
+   CAPTURES (SCOREBOARD) -> STACKS
+   ========================================================================== */
+
+#scoreboard.captures-container {
+    background: none;
+    border: none;
+    box-shadow: none;
+    width: 175px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    align-items: center;
+}
+
+.captures-section {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 20px;
+    padding: 15px 12px 15px 24px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    padding-top: 40px;
+    width: 175px;
+    box-sizing: border-box;
+}
+
+.capture-title {
+    position: absolute;
+    top: -12px;
+    background: var(--bg-gradient-end);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 5px 15px;
+    border-radius: 15px;
+    font-size: 0.9em;
+    color: #fff;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+    white-space: nowrap;
+}
+
+.stacks-row {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    align-items: flex-end;
+    min-height: 180px;
+    padding-bottom: 2px;
+    position: relative;
+    /* Pour la ligne du Styx absolue */
+}
+
+/* Slot de hauteur fixe pour un alignement parfait (Mode Monk) */
+.piece-slot {
+    width: 26px;
+    height: 30px;
+    /* Espace vertical constant */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+/* Ligne du Styx Continue */
+.styx-line-continuous {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: #ff5252;
+    box-shadow: 0 0 10px #ff5252, 0 0 2px #fff;
+    z-index: 110;
+    pointer-events: none;
+    transition: bottom 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.stack-col {
+    display: flex;
+    flex-direction: column-reverse;
+    /* Empilement vers le haut */
+    align-items: center;
+    /* Centre horizontalement */
+    justify-content: flex-start;
+    width: 16px;
+    /* Étroit selon demande (16px) */
+    height: 100%;
+    margin: 0 2px;
+    /* Espacement entre les colonnes */
+}
+
+/* Ligne du Styx INDIVIDUELLE (Obsolète mais gardée pour compatibilité ou petits effets) */
+.styx-line-ui {
+    display: none;
+}
+
+/* Pièce Fantôme (Peau de chagrin - ce qui a été perdu) */
+.ghost-piece {
+    opacity: 0.1 !important;
+    background: transparent !important;
+    border: 1px dashed rgba(255, 255, 255, 0.1) !important;
+    box-shadow: none !important;
+    filter: grayscale(1) !important;
+}
+
+.captured-piece {
+    /* Taille réduite à ~66% (38px -> 26px) */
+    width: 26px !important;
+    height: 26px !important;
+    top: -3.5px !important;
+    /* Rehaussé de ~3-4px au-dessus du Styx pour situer les pièces hors de l'eau */
+    margin-bottom: 0px;
+    /* Géré par le .piece-slot désormais */
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    transform: scale(1);
+}
+
+/* Ajustement spécifique pour l'OmniSwap miniature */
+.captured-piece.shape-omni {
+    border-width: 3px !important;
+    /* Bordure plus fine */
+    box-shadow: none !important;
+    /* Pas d'ombre complexe en miniature */
+}
+
+.captured-piece:last-child {
+    /* La pièce du haut de la pile */
+    margin-bottom: 0;
+    /* Plus de filtre ombre portée massif */
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3));
+    z-index: 100;
+}
+
+.captured-piece:hover {
+    transform: scale(1.1) translateX(5px);
+    z-index: 200;
+}
+
+#message {
+    color: #ffca28;
+    font-size: 1.2em;
+    font-weight: 600;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+    background: rgba(0, 0, 0, 0.2);
+    padding: 10px 24px;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.3s ease;
+    max-width: 650px;
+    width: 100%;
+    box-sizing: border-box;
+    text-align: center;
+    line-height: 1.35;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+.scenario-title {
+    font-size: 1.05em;
+    font-weight: 700;
+    color: #ffca28;
+    margin-bottom: 4px;
+}
+
+.scenario-desc {
+    font-size: 0.82em;
+    font-weight: 400;
+    color: #e0e0e0;
+    font-style: italic;
+    line-height: 1.3;
+}
+
+.message-interactive {
+    cursor: pointer;
+    background-color: rgba(76, 175, 80, 0.3) !important;
+    border-color: #4caf50 !important;
+
+    animation: pulse-message 2s infinite;
+}
+
+.message-interactive:hover {
+    background-color: rgba(76, 175, 80, 0.5) !important;
+    transform: scale(1.05);
+}
+
+@keyframes pulse-message {
+    0% {
+        box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.4);
+    }
+
+    70% {
+        box-shadow: 0 0 0 10px rgba(76, 175, 80, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(76, 175, 80, 0);
+    }
+}
+
+
+#controls {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    /* Permet le retour à la ligne si trop de boutons */
+    justify-content: center;
+}
+
+button {
+    background: #673ab7;
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 10px 25px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-family: inherit;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+}
+
+button.btn-secondary {
+    background: rgba(255, 255, 255, 0.1);
+    color: #d1c4e9;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+button.btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+}
+
+button:hover {
+    background: #5e35b1;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+
+.piece-icon {
+    transform: scale(0.6);
+    margin: -10px;
+    display: inline-block;
+    vertical-align: middle;
+}
+
+/* ==========================================================================
+   MODAL REGLES
+   ========================================================================== */
+
+.modal {
+    display: none;
+    /* Cache par défaut */
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(8px);
+    animation: fadeIn 0.3s;
+}
+
+.modal-content {
+    background: linear-gradient(135deg, #4527a0 0%, #283593 100%);
+    margin: 5% auto;
+    padding: 30px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    width: 80%;
+    max-width: 600px;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    color: #fff;
+    position: relative;
+    animation: slideIn 0.3s;
+}
+
+.modal h2 {
+    color: #ffca28;
+    margin-top: 0;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 10px;
+}
+
+.rules-body h3 {
+    color: #b39ddb;
+    margin-top: 20px;
+    margin-bottom: 10px;
+}
+
+.close-btn {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.close-btn:hover,
+.close-btn:focus {
+    color: #fff;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+/* Modal Fin de Partie - Styles Spécifiques */
+#gameEndModal .modal-content {
+    background: linear-gradient(135deg, #311b92 0%, #1a237e 100%);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 20px rgba(224, 64, 251, 0.2);
+    animation: zoomIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes zoomIn {
+    from {
+        transform: scale(0.5);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+
+
+.interaction-grid {
+    display: flex;
+    gap: 20px;
+    background: rgba(0, 0, 0, 0.2);
+    padding: 15px;
+    border-radius: 10px;
+}
+
+.interaction-column {
+    flex: 1;
+}
+
+.interaction-column h4 {
+    color: #69f0ae;
+    margin-top: 0;
+}
+
+.interaction-column:last-child h4 {
+    color: #ffab40;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0
+    }
+
+    to {
+        opacity: 1
+    }
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateY(-50px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+/* Styles pour le gestionnaire de sauvegardes */
+
+.save-item {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background 0.2s;
+}
+
+.save-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.save-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.save-name {
+    font-weight: bold;
+    color: #ffca28;
+    margin-bottom: 4px;
+}
+
+.save-meta {
+    font-size: 0.8em;
+    color: #bbb;
+}
+
+.save-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.btn-load {
+    background: #2196f3;
+    padding: 5px 10px;
+    font-size: 0.8em;
+}
+
+/* Styles Pendule */
+.clock-display {
+    text-align: center;
+    font-family: monospace;
+    font-size: 1.5em;
+    font-weight: bold;
+    padding: 10px;
+    background: rgba(0, 0, 0, 0.4);
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    margin: 5px 0;
+    transition: all 0.3s ease;
+}
+
+.clock-active {
+    background: rgba(0, 150, 136, 0.4);
+    border-color: #00ff88;
+    box-shadow: 0 0 10px rgba(0, 255, 136, 0.3);
+}
+
+.clock-expired {
+    background: rgba(255, 0, 0, 0.4);
+    color: #ffaaaa;
+    border-color: red;
+}
+
+/* ==========================================================================
+   5. GOLEM (Hexagone + Croissant) - IMPLEMENTATION FINALE
+   ========================================================================== */
+
+.piece.shape-golem {
+    /* Hexagone régulier */
+    clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+    /* Gradient Cristallin/Robuste */
+    background: linear-gradient(135deg, var(--highlight) 0%, var(--base-color) 40%, var(--shadow-color) 100%);
+    border-radius: 0;
+    width: 38px !important;
+    height: 38px !important;
+}
+
+/* Overlay Croissant (Lune) */
+.piece.shape-golem::after {
+    content: '';
+    position: absolute;
+    top: 48%;
+    left: 52%;
+    transform: translate(-50%, -50%) rotate(-45deg);
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: transparent;
+    pointer-events: none;
+    transition: all 0.3s ease;
+}
+
+/* Thème Blanc : Croissant Sombre */
+.piece.white-piece.shape-golem::after {
+    box-shadow: -4px 2px 0 0 rgba(81, 45, 168, 0.8);
+    /* Violet Foncé */
+}
+
+/* Thème Noir : Croissant Lumineux */
+.piece.black-piece.shape-golem::after {
+    box-shadow: -4px 2px 0 0 rgba(255, 202, 40, 0.9);
+    /* Or/Ambre */
+}
+
+/* Thème Gris : Croissant Vif */
+.piece.grey-piece.shape-golem::after {
+    box-shadow: -4px 2px 0 0 rgba(255, 255, 255, 0.95);
+    /* Blanc Pur */
+}
+
+/* Version Capturée (Miniature) */
+.captured-piece.shape-golem {
+    width: 26px !important;
+    height: 26px !important;
+}
+
+.captured-piece.shape-golem::after {
+    width: 12px;
+    height: 12px;
+    box-shadow: -3px 2px 0 0 rgba(255, 255, 255, 0.8);
+    /* Simplifié */
+}
+
+.captured-piece.white-piece.shape-golem::after {
+    box-shadow: -3px 2px 0 0 rgba(81, 45, 168, 0.8);
+}
+
+.captured-piece.black-piece.shape-golem::after {
+    box-shadow: -3px 2px 0 0 rgba(255, 202, 40, 0.9);
+}
+
+
+/* Petit fix pour l'animation d'échange des Golems */
+.square.exchange-hint .piece.shape-golem {
+    animation: pulse-gentle 1s infinite;
+}
+
+/* ==========================================================================
+   STYGEAN AURA (Dipped in the Styx)
+   ========================================================================== */
+.styx-aura {
+    position: relative;
+    z-index: 100;
+}
+
+.styx-aura::before {
+    content: '';
+    position: absolute;
+    inset: -15px;
+    /* Large aura */
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0, 255, 255, 0.5) 0%, rgba(0, 100, 255, 0.2) 60%, transparent 80%);
+    animation: pulse-styx 3s infinite ease-in-out;
+    pointer-events: none;
+    z-index: -1;
+}
+
+@keyframes pulse-styx {
+    0% {
+        transform: scale(0.9);
+        opacity: 0.4;
+        filter: contrast(1.2);
+    }
+
+    50% {
+        transform: scale(1.2);
+        opacity: 0.7;
+        filter: contrast(1.5) brightness(1.2);
+    }
+
+    100% {
+        transform: scale(0.9);
+        opacity: 0.4;
+        filter: contrast(1.2);
+    }
+}
+
+/* Animations Gemini */
+@keyframes shimmer {
+    0% {
+        background-position: -200% 0;
+    }
+
+    100% {
+        background-position: 200% 0;
+    }
+}
+
+.shimmer {
+    background: linear-gradient(90deg, #1a1a2e 0%, #30305a 50%, #1a1a2e 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite linear;
+    border-radius: 4px;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* --- GRID CONTROLS (Tableau de bord) --- */
+.control-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr 1fr;
+    gap: 15px;
+    width: 100%;
+    max-width: 950px;
+    margin: 20px auto;
+    background: rgba(0, 0, 0, 0.2);
+    padding: 20px;
+    border-radius: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    align-items: center;
+    backdrop-filter: blur(10px);
+}
+
+.grid-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    justify-content: center;
+    height: 100%;
+}
+
+.tools-group {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 5px;
+}
+
+.fen-input-group {
+    width: 100%;
+}
+
+.fen-btns-group {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+}
+
+.grid-col select,
+.grid-col button:not(.tools-group button),
+.grid-col input {
+    width: 100% !important;
+    box-sizing: border-box;
+    height: 42px;
+    /* Hauteur uniforme */
+}
+
+.tools-group button {
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    background: rgba(255, 255, 255, 0.05);
+    /* Fond subtil */
+}
+
+.fen-btns-group button {
+    font-size: 0.75rem;
+    padding: 0 5px;
+    /* Plus compact */
+    height: 32px !important;
+    flex: 1;
+}
+
+#btnGemini {
+    height: auto !important;
+    min-height: 50px;
+    line-height: 1.2;
+    margin-top: 5px;
+}
+
+@media (max-width: 800px) {
+    .control-grid {
+        grid-template-columns: 1fr;
+        padding: 10px;
+    }
+}
+
+/* Active Player Highlight */
+.capture-title.active-turn {
+    background: rgba(255, 215, 0, 0.25) !important;
+    /* Gold Background */
+    color: #ffd700 !important;
+    /* Gold Text */
+    border: 1px solid #ffd700 !important;
+    box-shadow: 0 0 12px rgba(255, 215, 0, 0.4);
+    transform: scale(1.05);
+    transition: all 0.3s ease;
+    z-index: 10;
+}
+
+/* Stygean Aura (Royalty Indicator) */
+.piece.styx-aura {
+    filter: drop-shadow(0 0 8px #FFD700) drop-shadow(0 0 15px #FFA000);
+    animation: pulse-royal 2s infinite ease-in-out;
+    z-index: 10;
+}
+
+@keyframes pulse-royal {
+    0% {
+        filter: drop-shadow(0 0 8px #FFD700);
+        transform: scale(1);
+    }
+
+    50% {
+        filter: drop-shadow(0 0 15px #FFD700);
+        transform: scale(1.05);
+    }
+
+    100% {
+        filter: drop-shadow(0 0 8px #FFD700);
+        transform: scale(1);
+    }
+}
+
+/* ==========================================================================
+   TRIPLE PILES : IMAGO (Cercle d'Or) & PARASITE (Pentagone)
+   ========================================================================== */
+
+/* 1. IMAGO : Cercle d'or étincelant - Unité libre */
+.piece.imago-piece {
+    transform: translateY(-5px) scale(1.06);
+    z-index: 25;
+}
+
+.halo-gold {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 2.5px solid #ffd700;
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.8), 0 0 20px rgba(255, 170, 0, 0.4), inset 0 0 6px rgba(255, 215, 0, 0.4);
+    pointer-events: none;
+    z-index: 15;
+    animation: imago-glow 2.5s infinite ease-in-out;
+}
+
+@keyframes imago-glow {
+    0% {
+        box-shadow: 0 0 8px rgba(255, 215, 0, 0.7), inset 0 0 4px rgba(255, 215, 0, 0.3);
+    }
+
+
+    50% {
+        box-shadow: 0 0 16px rgba(255, 215, 0, 1), 0 0 25px rgba(255, 180, 0, 0.6), inset 0 0 8px rgba(255, 215, 0, 0.6);
+    }
+
+    100% {
+        box-shadow: 0 0 8px rgba(255, 215, 0, 0.7), inset 0 0 4px rgba(255, 215, 0, 0.3);
+    }
+}
+
+/* 2. INSECTE PARASITÉ : Cercle Bleu Roi - Clouée (Dépile ou stagne) */
+.piece.parasite-piece {
+    transform: translateY(-4px) scale(1.03);
+    z-index: 22;
+}
+
+.halo-royal-blue,
+.cage-pentagon {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 2.5px solid #4169e1;
+    box-shadow: 0 0 10px rgba(65, 105, 225, 0.85), 0 0 20px rgba(30, 144, 255, 0.5), inset 0 0 6px rgba(65, 105, 225, 0.4);
+    pointer-events: none;
+    z-index: 15;
+    animation: parasite-glow 2.5s infinite ease-in-out;
+}
+
+@keyframes parasite-glow {
+    0% {
+        box-shadow: 0 0 8px rgba(65, 105, 225, 0.7), inset 0 0 4px rgba(65, 105, 225, 0.3);
+    }
+
+
+    50% {
+        box-shadow: 0 0 16px rgba(65, 105, 225, 1), 0 0 25px rgba(30, 144, 255, 0.6), inset 0 0 8px rgba(65, 105, 225, 0.6);
+    }
+
+    100% {
+        box-shadow: 0 0 8px rgba(65, 105, 225, 0.7), inset 0 0 4px rgba(65, 105, 225, 0.3);
+    }
+}
+
+/* ==========================================================================
+   AURÉOLES GÉOMÉTRIQUES POUR TRIPLES PILES
+   (Sphère : Cercle | Cube : Carré | Cône : Triangle)
+   ========================================================================== */
+
+/* Sphère (Cercle) */
+.halo-circle {
+    border-radius: 50% !important;
+}
+
+/* Cube (Carré assorti Or / Bleu) */
+.halo-gold.halo-square,
+.halo-royal-blue.halo-square {
+    border-radius: 6px !important;
+    width: 44px !important;
+    height: 44px !important;
+}
+
+/* Cône (Triangle assorti Or / Bleu) */
+.halo-triangle {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 46px !important;
+    height: 48px !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    pointer-events: none;
+    z-index: 15;
+}
+
+.halo-triangle-svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    display: block;
+}
+
+/* Triangle Imago (Or) */
+.halo-gold.halo-triangle polygon,
+.halo-triangle-gold polygon {
+    fill: none;
+    stroke: #ffd700;
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.halo-gold.halo-triangle,
+.halo-triangle-gold {
+    filter: drop-shadow(0 0 6px rgba(255, 215, 0, 0.8)) drop-shadow(0 0 14px rgba(255, 170, 0, 0.4));
+    animation: imago-triangle-glow 2.5s infinite ease-in-out !important;
+}
+
+@keyframes imago-triangle-glow {
+    0% {
+        filter: drop-shadow(0 0 5px rgba(255, 215, 0, 0.7)) drop-shadow(0 0 8px rgba(255, 170, 0, 0.3));
+    }
+
+
+    50% {
+        filter: drop-shadow(0 0 10px rgba(255, 215, 0, 1)) drop-shadow(0 0 18px rgba(255, 180, 0, 0.6));
+    }
+
+    100% {
+        filter: drop-shadow(0 0 5px rgba(255, 215, 0, 0.7)) drop-shadow(0 0 8px rgba(255, 170, 0, 0.3));
+    }
+}
+
+/* Triangle Locuste (Bleu Roi) */
+.halo-royal-blue.halo-triangle polygon,
+.halo-triangle-blue polygon {
+    fill: none;
+    stroke: #4169e1;
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.halo-royal-blue.halo-triangle,
+.halo-triangle-blue {
+    filter: drop-shadow(0 0 6px rgba(65, 105, 225, 0.85)) drop-shadow(0 0 14px rgba(30, 144, 255, 0.5));
+    animation: parasite-triangle-glow 2.5s infinite ease-in-out !important;
+}
+
+@keyframes parasite-triangle-glow {
+    0% {
+        filter: drop-shadow(0 0 5px rgba(65, 105, 225, 0.7)) drop-shadow(0 0 8px rgba(30, 144, 255, 0.3));
+    }
+
+
+    50% {
+        filter: drop-shadow(0 0 10px rgba(65, 105, 225, 1)) drop-shadow(0 0 18px rgba(30, 144, 255, 0.6));
+    }
+
+    100% {
+        filter: drop-shadow(0 0 5px rgba(65, 105, 225, 0.7)) drop-shadow(0 0 8px rgba(30, 144, 255, 0.3));
+    }
+}
+
+/* 3. CONCENTRIC INNER PIECES FOR 3-STACKS */
+.inner-piece.middle-piece {
+    width: var(--stack-layer-mid, 23.5px) !important;
+    height: var(--stack-layer-mid, 23.5px) !important;
+    z-index: 30 !important;
+    transition: width 0.25s ease, height 0.25s ease;
+}
+
+.inner-piece.base-piece {
+    width: var(--stack-layer-base, 14.5px) !important;
+    height: var(--stack-layer-base, 14.5px) !important;
+    z-index: 35 !important;
+    transition: width 0.25s ease, height 0.25s ease;
+}
+
+.inner-piece.base-piece.inner-c::after {
+    inset: 1px !important;
+}
+
+
+/* ==========================================================================
+   OPTION C DISAMBIGUATION BAR (SOUS LE PLATEAU)
+   ========================================================================== */
+.disambiguation-bar {
+    width: 100%;
+    max-width: 620px;
+    margin: 8px auto 14px auto;
+    background: rgba(15, 23, 42, 0.96);
+    border: 1px solid rgba(96, 165, 250, 0.5);
+    border-radius: 12px;
+    padding: 12px 16px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6), 0 0 16px rgba(59, 130, 246, 0.25);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    animation: slideDownBar 0.2s ease-out;
+    box-sizing: border-box;
+    z-index: 50;
+}
+
+@keyframes slideDownBar {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.disambiguation-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 6px;
+}
+
+.disambiguation-title {
+    font-weight: 600;
+    font-size: 0.95em;
+    color: #60a5fa;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.disambiguation-sub {
+    font-size: 0.8em;
+    color: #94a3b8;
+}
+
+.disambiguation-actions {
+    display: flex;
+    gap: 10px;
+    align-items: stretch;
+}
+
+.disambiguation-actions .action-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s ease;
+    border: 1px solid transparent;
+    font-family: inherit;
+}
+
+.disambiguation-actions .imago-bloc-action,
+.disambiguation-actions .golem-action {
+    background: rgba(30, 41, 59, 0.9);
+    border-color: rgba(59, 130, 246, 0.6);
+    color: #e2e8f0;
+}
+
+.disambiguation-actions .imago-bloc-action:hover,
+.disambiguation-actions .golem-action:hover {
+    background: rgba(37, 99, 235, 0.25);
+    border-color: #60a5fa;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+.disambiguation-actions .unstack-action {
+    background: rgba(38, 24, 54, 0.9);
+    border-color: rgba(168, 85, 247, 0.6);
+    color: #e2e8f0;
+}
+
+.disambiguation-actions .unstack-action:hover {
+    background: rgba(168, 85, 247, 0.25);
+    border-color: #c084fc;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(168, 85, 247, 0.3);
+}
+
+.disambiguation-actions .maelstrom-action {
+    background: rgba(15, 23, 42, 0.95);
+    border-color: rgba(56, 189, 248, 0.6);
+    color: #e2e8f0;
+}
+
+.disambiguation-actions .maelstrom-action:hover:not(:disabled) {
+    background: rgba(14, 165, 233, 0.25);
+    border-color: #38bdf8;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(56, 189, 248, 0.35);
+}
+
+.disambiguation-actions .action-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    border-color: rgba(239, 68, 68, 0.4) !important;
+    filter: grayscale(0.5);
+    transform: none !important;
+    box-shadow: none !important;
+}
+
+.disambiguation-actions .action-icon {
+    font-size: 1.4em;
+    line-height: 1;
+}
+
+.disambiguation-actions .action-content {
+    display: flex;
+    flex-direction: column;
+}
+
+.disambiguation-actions .action-title {
+    font-weight: 600;
+    font-size: 0.9em;
+}
+
+.imago-bloc-action .action-title,
+.golem-action .action-title {
+    color: #93c5fd;
+}
+
+.unstack-action .action-title {
+    color: #d8b4fe;
+}
+
+.maelstrom-action .action-title {
+    color: #38bdf8;
+}
+
+.disambiguation-actions .action-desc {
+    font-size: 0.75em;
+    color: #94a3b8;
+    margin-top: 2px;
+}
+
+.disambiguation-actions .cancel-action {
+    flex: 0 0 auto;
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.15);
+    color: #94a3b8;
+    padding: 0 12px;
+    font-size: 1.1em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.disambiguation-actions .cancel-action:hover {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: #ef4444;
+    color: #fca5a5;
+    transform: translateY(-2px);
+}
+
+/* ==========================================================================
+   SCEAU DE LÉGALITÉ (Mode Ironman) & ANALYSE EXHAUSTIVE
+   ========================================================================== */
+
+.btn-seal-intact {
+    opacity: 0.55 !important;
+    filter: grayscale(0.85);
+    border: 1px dashed rgba(255, 255, 255, 0.3) !important;
+    transition: all 0.3s ease;
+}
+
+.btn-seal-intact:hover {
+    opacity: 0.85 !important;
+    filter: grayscale(0.3);
+    border-color: rgba(255, 215, 0, 0.5) !important;
+}
+
+.btn-seal-broken {
+    opacity: 1 !important;
+    filter: none !important;
+    background: rgba(255, 152, 0, 0.35) !important;
+    border: 1px solid #ffb74d !important;
+    box-shadow: 0 0 12px rgba(255, 152, 0, 0.5) !important;
+    animation: pulse-seal-active 2.5s infinite ease-in-out;
+}
+
+@keyframes pulse-seal-active {
+
+    0%,
+    100% {
+        box-shadow: 0 0 8px rgba(255, 152, 0, 0.4);
+    }
+
+
+    50% {
+        box-shadow: 0 0 16px rgba(255, 193, 7, 0.8);
+    }
+}
+
+/* Modale d'Analyse Exhaustive */
+.analysis-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 0.88rem;
+    color: #e2e8f0;
+}
+
+.analysis-table th {
+    text-align: left;
+    padding: 8px 10px;
+    background: rgba(255, 255, 255, 0.06);
+    color: #ffd700;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.analysis-table td {
+    padding: 7px 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.analysis-table tr:hover {
+    background: rgba(103, 58, 183, 0.25);
+    cursor: default;
+}
+
+.analysis-rank {
+    color: #94a3b8;
+    font-weight: bold;
+    width: 38px;
+}
+
+.analysis-move {
+    font-weight: 600;
+    color: #ffffff;
+    letter-spacing: 0.3px;
+}
+
+.analysis-score {
+    text-align: right;
+    font-weight: bold;
+    padding-right: 14px;
+}
+
+.analysis-badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 0.75em;
+    font-weight: bold;
+    text-align: center;
+}
+
+.badge-mate {
+    background: rgba(255, 23, 68, 0.3);
+    color: #ff5252;
+    border: 1px solid rgba(255, 23, 68, 0.5);
+}
+
+.badge-win {
+    background: rgba(0, 200, 83, 0.25);
+    color: #69f0ae;
+    border: 1px solid rgba(0, 200, 83, 0.5);
+}
+
+.badge-adv {
+    background: rgba(33, 150, 243, 0.25);
+    color: #64b5f6;
+    border: 1px solid rgba(33, 150, 243, 0.4);
+}
+
+.badge-equal {
+    background: rgba(158, 158, 158, 0.2);
+    color: #cbd5e1;
+}
+
+.badge-disadv {
+    background: rgba(255, 152, 0, 0.25);
+    color: #ffb74d;
+    border: 1px solid rgba(255, 152, 0, 0.4);
+}
+
+.badge-blunder {
+    background: rgba(213, 0, 0, 0.25);
+    color: #ff8a80;
+}
+
+/* ==========================================================================
+   PANNEAU LATÉRAL D'ANALYSE EXHAUSTIVE (Non bloquant, zéro flou du plateau)
+   ========================================================================== */
+
+.analysis-side-panel {
+    position: fixed;
+    top: 12px;
+    left: 14px;
+    right: auto;
+    bottom: 12px;
+    width: 470px;
+    max-width: calc(100vw - 28px);
+    z-index: 2500;
+    pointer-events: none;
+    /* Les zones hors du panneau restent cliquables */
+    display: none;
+    align-items: stretch;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+.analysis-panel-card {
+    pointer-events: auto;
+    /* Le panneau lui-même est totalement interactif */
+    width: 100%;
+    height: 100%;
+    max-height: calc(100vh - 24px);
+    background: rgba(22, 22, 34, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 14px;
+    box-shadow: 8px 0 35px rgba(0, 0, 0, 0.7), 0 0 15px rgba(124, 77, 255, 0.15);
+    display: flex;
+    flex-direction: column;
+    padding: 14px 16px;
+    box-sizing: border-box;
+    animation: slideInLeft 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes slideInLeft {
+    from {
+        transform: translateX(-110%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+.analysis-progress-bar {
+    width: 100%;
+    height: 5px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.analysis-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #7c4dff, #00e676);
+    border-radius: 3px;
+    transition: width 0.1s linear;
+}
+
+/* ==========================================================================
+   MOVE TIME TAGS & REPLAY ACTIVE MOVE
+   ========================================================================== */
+.move-time-tag {
+    display: inline-block;
+    font-size: 0.72em;
+    color: #311b92;
+    background: rgba(255, 255, 255, 0.4);
+    border: 1px solid rgba(49, 27, 146, 0.25);
+    border-radius: 4px;
+    padding: 1px 4px;
+    margin-left: 4px;
+    font-family: monospace;
+    vertical-align: middle;
+    letter-spacing: 0;
+    font-weight: 600;
+}
+
+.history-move-cell {
+    padding: 6px 4px;
+    width: 45%;
+    border-radius: 4px;
+    transition: background-color 0.2s ease;
+    cursor: pointer;
+}
+
+.history-move-cell:hover {
+    background-color: rgba(255, 255, 255, 0.28);
+}
+
+.history-move-cell.active-replay-move {
+    background-color: rgba(255, 215, 0, 0.45) !important;
+    box-shadow: inset 0 0 8px rgba(255, 215, 0, 0.7);
+}
+
+
+
+
+
+/* ==========================================================================
+   THERMOMÈTRE GORGONE (Gorgonomètre par camp - Dominique Forlot)
+   ========================================================================== */
+
+.gorgon-gauge-container {
+    position: absolute;
+    left: 6px;
+    top: 36px;
+    bottom: 14px;
+    width: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 250;
+    cursor: help;
+    user-select: none;
+}
+
+.gorgon-gauge-container:hover {
+    z-index: 5000;
+}
+
+.gorgon-gauge-label {
+    font-size: 0.72rem;
+    line-height: 1;
+    margin-bottom: 3px;
+    opacity: 0.8;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.gorgon-gauge-container:hover .gorgon-gauge-label {
+    transform: scale(1.25);
+    opacity: 1;
+}
+
+.gorgon-gauge-track {
+    flex: 1;
+    width: 5px;
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 3px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+
+.gorgon-gauge-fill {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    border-radius: 2px;
+    transition: height 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Jauge Blanche (Ruban blanc opalescent / éclat argent & cyan) */
+.gorgon-fill-white {
+    background: linear-gradient(to top, rgba(144, 202, 249, 0.7), #ffffff, #80d8ff);
+    box-shadow: 0 0 8px rgba(128, 216, 255, 0.9), 0 0 2px #ffffff;
+}
+
+/* Jauge Noire (Ruban améthyste sombre / éclat pourpre néon) */
+.gorgon-fill-black {
+    background: linear-gradient(to top, #4a148c, #ab47bc, #ea80fc);
+    box-shadow: 0 0 8px rgba(234, 128, 252, 0.9), 0 0 2px #ba68c8;
+}
+
+.gorgon-gauge-value {
+    font-size: 0.6rem;
+    font-family: 'Outfit', monospace;
+    font-weight: 700;
+    margin-top: 3px;
+    color: #94a3b8;
+    letter-spacing: -0.3px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+/* ==========================================================================
+/* ==========================================================================
+   PROTÉOMÈTRE (Jauge de Métamorphose par camp - Dominique Forlot)
+   Placée sur le bord droit de chaque section d'effectifs
+   ========================================================================== */
+
+.proteus-gauge-container {
+    position: absolute;
+    right: 6px;
+    top: 36px;
+    bottom: 14px;
+    width: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 250;
+    cursor: help;
+    user-select: none;
+}
+
+.proteus-gauge-container:hover {
+    z-index: 5000;
+}
+
+.proteus-gauge-label {
+    font-size: 0.72rem;
+    line-height: 1;
+    margin-bottom: 3px;
+    opacity: 0.85;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.proteus-gauge-container:hover .proteus-gauge-label {
+    transform: scale(1.25);
+    opacity: 1;
+}
+
+.proteus-gauge-track {
+    flex: 1;
+    width: 5px;
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(0, 229, 255, 0.3);
+    border-radius: 3px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+
+.proteus-gauge-fill {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    border-radius: 2px;
+    transition: height 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Jauge Protée Blanche (Aigue-marine / Cyan céleste) */
+.proteus-fill-white {
+    background: linear-gradient(to top, #00838f, #00e5ff, #e0f7fa);
+    box-shadow: 0 0 8px rgba(0, 229, 255, 0.9), 0 0 2px #ffffff;
+}
+
+/* Jauge Protée Noire (Ambre flamboyant / Phénix de transmutation) */
+.proteus-fill-black {
+    background: linear-gradient(to top, #e65100, #ff9100, #ffd180);
+    box-shadow: 0 0 8px rgba(255, 145, 0, 0.9), 0 0 2px #ffab40;
+}
+
+.proteus-gauge-value {
+    font-size: 0.6rem;
+    font-family: 'Outfit', monospace;
+    font-weight: 700;
+    margin-top: 3px;
+    color: #67e8f9;
+    letter-spacing: -0.3px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+/* ==========================================================================
+   PANEL D'EMPRISE GORGONE (Sous les effectifs, centré - Dominique Forlot)
+   ========================================================================== */
+
+.gorgon-details-panel {
+    width: 100%;
+    max-width: 390px;
+    background: rgba(15, 11, 30, 0.96) !important;
+    border: 1px solid rgba(167, 139, 250, 0.4);
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75), 0 0 16px rgba(139, 92, 246, 0.25);
+    backdrop-filter: blur(12px);
+    font-size: 0.77rem;
+    color: #e2e8f0;
+    line-height: 1.45;
+    text-align: left;
+    box-sizing: border-box;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease, opacity 0.25s ease;
+    user-select: none;
+    max-height: calc(100vh - 360px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    word-break: break-word;
+    overflow-wrap: break-word;
+}
+
+.gorgon-details-panel.theme-white {
+    border-color: rgba(128, 216, 255, 0.55);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.7), 0 0 16px rgba(128, 216, 255, 0.25);
+}
+
+.gorgon-details-panel.theme-black {
+    border-color: rgba(234, 128, 252, 0.55);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.7), 0 0 16px rgba(234, 128, 252, 0.25);
+}
+
+.gorgon-details-panel.theme-proteus-white {
+    border-color: rgba(0, 229, 255, 0.65);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.7), 0 0 18px rgba(0, 229, 255, 0.25);
+}
+
+.gorgon-details-panel.theme-proteus-black {
+    border-color: rgba(255, 145, 0, 0.65);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.7), 0 0 18px rgba(255, 145, 0, 0.25);
+}
+
+.gorgon-details-panel.collapsed {
+    padding: 7px 12px;
+    width: 390px;
+    text-align: center;
+    cursor: pointer;
+    background: rgba(15, 11, 30, 0.75);
+    border-color: rgba(167, 139, 250, 0.25);
+}
+
+.gorgon-details-panel.collapsed:hover {
+    background: rgba(15, 11, 30, 0.95);
+    border-color: rgba(167, 139, 250, 0.6);
+}
+
+.gorgon-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    color: #fff;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    flex-shrink: 0;
+}
+
+.gorgon-tool-btn.active-tab {
+    background: rgba(255, 255, 255, 0.16) !important;
+    color: #fff !important;
+    font-weight: 700;
+    border-radius: 4px;
+    padding: 2px 6px;
+}
+
+.gorgon-tooltip-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+    max-height: 420px;
+    padding-right: 6px;
+    word-break: break-word;
+    overflow-wrap: break-word;
+}
+
+.gorgon-tooltip-body::-webkit-scrollbar {
+    width: 6px;
+}
+
+.gorgon-tooltip-body::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.25);
+    border-radius: 3px;
+}
+
+.gorgon-tooltip-body::-webkit-scrollbar-thumb {
+    background: rgba(167, 139, 250, 0.4);
+    border-radius: 3px;
+}
+
+.gorgon-tooltip-body::-webkit-scrollbar-thumb:hover {
+    background: rgba(167, 139, 250, 0.7);
+}
+
+.gorgon-tool-btn {
+    background: none;
+    border: none;
+    color: #94a3b8;
+    cursor: pointer;
+    font-size: 0.82rem;
+    padding: 2px 4px;
+    border-radius: 4px;
+    line-height: 1;
+    transition: color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+}
+
+.gorgon-tool-btn:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.12);
+    transform: scale(1.15);
+}
+
+.gorgon-tooltip-header {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.85rem;
+    color: #fff;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.gorgon-pct-highlight {
+    color: #ffca28;
+    font-weight: 800;
+}
+
+.gorgon-tooltip-section {
+    margin-top: 6px;
+}
+
+.gorgon-tooltip-section-title {
+    font-weight: 700;
+    color: #c4b5fd;
+    margin-bottom: 4px;
+    font-size: 0.74rem;
+}
+
+.gorgon-hostages-list {
+    margin: 0;
+    padding-left: 14px;
+    list-style-type: square;
+}
+
+.gorgon-hostages-list li {
+    margin-bottom: 3px;
+    color: #cbd5e1;
+}
+
+.triagon-glyph-white {
+    display: inline-block;
+    color: #ffffff !important;
+    text-shadow: 0 0 2px rgba(255, 255, 255, 0.9);
+    font-weight: bold;
+    margin: 0 1px;
+    background: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    line-height: 1;
+}
+
+.triagon-glyph-black {
+    display: inline-block;
+    color: #000000 !important;
+    /* Entièrement noir pur, sans aucun liseré */
+    font-weight: bold;
+    margin: 0 1px;
+    background: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    line-height: 1;
+    -webkit-text-stroke: 0 !important;
+    text-shadow: none !important;
+}
+
+.triagon-glyph-ball {
+    font-size: 1.22em !important;
+    /* Harmonisation géométrique du diamètre avec le Cube et le Cône */
+    vertical-align: -0.06em;
+    line-height: 1;
+}
+
+.gorgon-hostages-list code {
+    background: rgba(0, 0, 0, 0.35);
+    padding: 1px 4px;
+    border-radius: 3px;
+    color: #ffca28;
+    font-family: monospace;
+    font-weight: 700;
+}
+
+.gorgon-badge-soussol {
+    display: inline-block;
+    padding: 1px 5px;
+    background: rgba(239, 68, 68, 0.25);
+    border: 1px solid #ef4444;
+    border-radius: 4px;
+    font-size: 0.65rem;
+    color: #fca5a5;
+    font-weight: 700;
+}
+
+.gorgon-badge-rdc {
+    display: inline-block;
+    padding: 1px 5px;
+    background: rgba(59, 130, 246, 0.25);
+    border: 1px solid #3b82f6;
+    border-radius: 4px;
+    font-size: 0.65rem;
+    color: #93c5fd;
+    font-weight: 700;
+}
+
+.gorgon-badge-vital {
+    display: inline-block;
+    padding: 1px 5px;
+    background: rgba(245, 158, 11, 0.25);
+    border: 1px solid #f59e0b;
+    border-radius: 4px;
+    font-size: 0.65rem;
+    color: #fcd34d;
+    font-weight: 700;
+}
+
+.gorgon-lasso-alert {
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: rgba(147, 51, 234, 0.2);
+    border: 1px solid rgba(168, 85, 247, 0.45);
+    color: #e9d5ff;
+    font-size: 0.73rem;
+    line-height: 1.35;
+}
+
+.gorgon-lasso-alert.hermetic {
+    background: rgba(225, 29, 72, 0.25);
+    border-color: #f43f5e;
+    color: #fecdd3;
+}
+
+.gorgon-tooltip-sub {
+    font-style: italic;
+    color: #94a3b8;
+    font-size: 0.72rem;
+}
+
+/* ==========================================================================
+   AUTOPSIE FEN TERMINALE POST-MORTEM (Dominique Forlot)
+   ========================================================================== */
+
+.gorgon-details-panel.autopsy-theme {
+    border-color: rgba(245, 158, 11, 0.65);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75), 0 0 18px rgba(245, 158, 11, 0.25);
+}
+
+.autopsy-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.autopsy-badge {
+    display: inline-block;
+    align-self: flex-start;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.autopsy-badge.badge-gotcha {
+    background: rgba(239, 68, 68, 0.25);
+    border: 1px solid #ef4444;
+    color: #fca5a5;
+    box-shadow: 0 0 8px rgba(239, 68, 68, 0.3);
+}
+
+.autopsy-badge.badge-petrification {
+    background: rgba(168, 85, 247, 0.25);
+    border: 1px solid #a855f7;
+    color: #d8b4fe;
+    box-shadow: 0 0 8px rgba(168, 85, 247, 0.3);
+}
+
+.autopsy-badge.badge-draw {
+    background: rgba(59, 130, 246, 0.25);
+    border: 1px solid #3b82f6;
+    color: #93c5fd;
+    box-shadow: 0 0 8px rgba(59, 130, 246, 0.3);
+}
+
+.autopsy-headline {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #ffd700;
+    line-height: 1.35;
+    margin-bottom: 2px;
+}
+
+.autopsy-card {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    background: rgba(0, 0, 0, 0.25);
+    border-radius: 8px;
+    padding: 8px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.autopsy-point {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    font-size: 0.73rem;
+    line-height: 1.4;
+    color: #e2e8f0;
+}
+
+.autopsy-icon {
+    font-size: 0.88rem;
+    line-height: 1.2;
+    flex-shrink: 0;
+}
+
+.autopsy-text {
+    flex: 1;
+}
+
+.autopsy-text strong {
+    color: #f1f5f9;
+}
+
+.autopsy-list {
+    margin: 4px 0 2px 0;
+    padding-left: 14px;
+    list-style-type: square;
+    color: #cbd5e1;
+}
+
+.autopsy-list li {
+    margin-bottom: 2px;
+}
+
+.autopsy-list code {
+    background: rgba(0, 0, 0, 0.4);
+    padding: 1px 4px;
+    border-radius: 3px;
+    color: #ffca28;
+    font-family: monospace;
+    font-weight: 700;
+}
+
+.autopsy-subpoint {
+    margin-top: 3px;
+    padding-left: 2px;
+    font-size: 0.71rem;
+    color: #cbd5e1;
+}
+
+.autopsy-subpoint em {
+    color: #fca5a5;
+    font-style: normal;
+    font-weight: 600;
+}
+
+/* ==========================================================================
+   MODE FANTASQUE (CHAOS MESURÉ) - BOUTON IHM
+   ========================================================================== */
+.btn-mirror-k4-active {
+    background: linear-gradient(135deg, rgba(6, 182, 212, 0.55) 0%, rgba(14, 116, 144, 0.75) 100%) !important;
+    border: 1px solid #67e8f9 !important;
+    box-shadow: 0 0 12px rgba(34, 211, 238, 0.6), inset 0 0 6px rgba(224, 242, 254, 0.45) !important;
+    color: #fff !important;
+}
+
+.btn-chaos-active {
+    background: linear-gradient(135deg, rgba(156, 39, 176, 0.6) 0%, rgba(103, 58, 183, 0.7) 100%) !important;
+    border: 1px solid #e040fb !important;
+    box-shadow: 0 0 10px rgba(224, 64, 251, 0.5), inset 0 0 6px rgba(255, 215, 0, 0.4) !important;
+    color: #fff !important;
+    animation: pulse-chaos-btn 2.5s infinite ease-in-out;
+}
+
+@keyframes pulse-chaos-btn {
+
+    0%,
+    100% {
+        box-shadow: 0 0 8px rgba(224, 64, 251, 0.4), inset 0 0 4px rgba(255, 215, 0, 0.3);
+    }
+
+    50% {
+        box-shadow: 0 0 15px rgba(224, 64, 251, 0.8), inset 0 0 10px rgba(255, 215, 0, 0.7);
+    }
+}

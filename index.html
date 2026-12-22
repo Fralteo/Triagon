@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="Forlot Dominique">
+    <meta name="copyright" content="© 2026 Forlot Dominique - Tous droits réservés">
+    <meta name="description" content="TRIAGÔN : Méduse, Protée et l’Hydre de Lerne - Jeu de stratégie combinatoire abstrait créé par Dominique Forlot.">
+    <title>TRIAGÔN — Méduse, Protée et l’Hydre de Lerne</title>
+    <link rel="stylesheet" href="style.css?v=miroir-k4-v5">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cinzel+Decorative:wght@400;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <button id="quitBtn" onclick="confirmQuit()" title="Quitter le jeu (Fermer)">✕</button>
+
+    <div class="game-layout">
+        <div class="side-panel left-panel">
+            <div class="synoptic-card" onclick="toggleRules()" style="cursor: pointer;"
+                title="Cliquez pour voir les règles">
+                <h3>Interactions</h3>
+                <img src="images/interactions.png" alt="Schéma des interactions" class="synoptic-img">
+                <div style="font-size: 0.8em; margin-top: 10px; color: #b39ddb;">(Cliquez pour les règles)</div>
+            </div>
+
+            <div class="history-panel">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <h3 style="margin: 0;">Historique</h3>
+                    <button id="btnToggleNotation" onclick="toggleNotationMode()" class="btn-toggle-notation" title="Basculer la notation (Glyphes □△○ / Lettres PVO)" style="border-radius: 4px; padding: 2px 7px; font-size: 0.72rem; cursor: pointer; transition: all 0.2s ease;">⚜️ Glyphes (□△○)</button>
+                </div>
+                <div id="replay-game-name" style="display: none; font-size: 0.78rem; font-weight: 600; color: #1e1b4b; background: rgba(49, 27, 146, 0.14); border-left: 3px solid #311b92; border-radius: 4px; padding: 4px 8px; margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer;" title="Cliquer pour copier le nom de la partie"></div>
+                <div id="history-list" class="history-container">
+                    <!-- Les coups s'afficheront ici -->
+                </div>
+            </div>
+        </div>
+
+        <div class="center-panel">
+            <h1>TRIAGÔN</h1>
+            <div class="game-subtitle">Méduse <span class="subtitle-sep">◆</span> Protée <span class="subtitle-sep">◆</span> L’Hydre de Lerne</div>
+            <div id="chessboard">
+            </div>
+
+            <!-- Choix tactique Pile-Golem (Sous le plateau) -->
+            <div id="disambiguation-bar" class="disambiguation-bar" style="display: none;"></div>
+
+            <div id="message" onclick="openDrawResignModal()" title="Cliquer pour proposer la nulle ou abandonner" style="cursor: pointer;">Au tour des Blancs.</div>
+            <div id="main-controls" class="control-grid">
+                <!-- Colonne 1 : Configuration -->
+                <div class="grid-col">
+                    <select id="gameMode" title="Mode de jeu">
+                        <option value="PvP">Joueur vs Joueur</option>
+                        <option value="PvAI" selected>Joueur vs IA</option>
+                        <option value="AIvP">IA vs Joueur</option>
+                        <option value="AIvsAI">IA vs IA (Auto 2J)</option>
+                    </select>
+
+                    <select id="aiLevel" onchange="updateAIDepth()"
+                        title="Profondeur de recherche de l'IA">
+                        <option value="2">Profondeur 2</option>
+                        <option value="3" selected>Profondeur 3 😕</option>
+                        <option value="4">Profondeur 4</option>
+                        <option value="5">Profondeur 5 🙂</option>
+                        <option value="6">Profondeur 6</option>
+                        <option value="7">Profondeur 7 😏</option>
+                        <option value="8">Profondeur 8</option>
+                        <option value="9">Profondeur 9 😉</option>
+                        <option value="10">Profondeur 10 (Finales)</option>
+                        <option value="11">Profondeur 11 (Finales)</option>
+                    </select>
+
+                    <select id="scenarioSelect">
+                        <option value="-1">-- Choisir un Scénario --</option>
+                    </select>
+                </div>
+
+                <!-- Colonne 2 : Outils & FEN -->
+                <div class="grid-col">
+                    <div class="tools-group">
+                        <button id="toggleOrientation" onclick="toggleBoardOrientation()" title="Tourner le plateau">🔄</button>
+                        <button id="btnChaosMode" onclick="toggleChaosMode()" class="btn-secondary" title="Mode Fantasque (Chaos mesuré) : Inactif (Moteur strictement optimal). Cliquez pour activer (33% d'improvisation raisonnée à ±35 cp).">🎲</button>
+                        <button id="btnMetaRefractory" onclick="toggleMetaRefractoryMode()" class="btn-secondary" title="Repos compensateur de métamorphose (Période réfractaire µ) : ACTIF. Cliquez pour basculer.">🧬</button>
+                        <button id="btnClockMenu" onclick="toggleClockMenu()" class="btn-secondary" title="Horloge">⏱️</button>
+                        <button id="btnGoalMenu" onclick="toggleGoalMenu()" class="btn-secondary" title="Ajuster le But (Ligne du Styx)">🎯</button>
+                        <button id="btnSaveMenu" onclick="toggleSaveMenu()" class="btn-secondary" title="Sauvegardes">💾</button>
+                        <button id="btnAnalyze" onclick="triggerMainGameAnalysis()" class="btn-secondary btn-seal-intact" title="Conseil stratégique (Sceau de Légalité intact)">💡</button>
+                    </div>
+
+                    <div class="fen-input-group">
+                        <input type="text" id="fenInput" placeholder="Code FEN (bkckb...)"
+                            style="padding: 8px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.3); color: #fff; font-family: monospace; font-size: 0.8em;">
+                    </div>
+
+                    <div class="fen-btns-group">
+                        <button id="importFenBtn" onclick="importFenAction()">Charger</button>
+                        <button id="exportFenBtn" onclick="exportFenAction()">Copier</button>
+                        <button onclick="loadGoldenRatioTestPosition()" title="Charger la position d'exposition des 36 Piles (Dégression Dorée Φ)" style="background: rgba(184, 134, 11, 0.5); border: 1px solid rgba(255, 215, 0, 0.4);">⚜️ Piles</button>
+                        <button id="editPosBtn" onclick="toggleEditMode()" style="background: rgba(0, 150, 136, 0.5);">Éditer</button>
+                    </div>
+                </div>
+
+                <!-- Colonne 3 : Actions Majeures -->
+                <div class="grid-col">
+                    <button id="newGame" onclick="confirmNewGame()" class="btn-secondary" style="background: rgba(103, 58, 183, 0.4); margin-bottom: 5px;">Nouvelle Partie</button>
+                    
+                    
+                    <label title="Mode Analyse (Composition)"
+                        style="cursor: pointer; color: #777; font-size: 0.7em; border: 1px solid rgba(255,255,255,0.1); padding: 3px 8px; border-radius: 20px; align-self: center; margin-top: 5px;">
+                        <input type="checkbox" id="chkAnalysisMode" onchange="toggleAnalysisMode()" style="cursor:pointer; vertical-align: middle;">
+                        Outils
+                    </label>
+                </div>
+            </div>
+
+            <!-- Barre de Navigation Replay (Cachée par défaut) -->
+            <div id="replay-controls"
+                style="display: none; margin-top: 10px; flex-direction: column; align-items: center; gap: 8px; background: rgba(0,0,0,0.4); padding: 10px; border-radius: 8px;">
+                <div style="display: flex; justify-content: center; gap: 5px; width: 100%;">
+                    <button onclick="replayAction('start')" title="Début de partie">|&lt;</button>
+                    <button onclick="replayAction('prev')" title="Coup précédent">&lt;</button>
+                    <span id="move-counter" style="color: #fff; padding: 5px 10px; font-family: monospace;">0 / 0</span>
+                    <button onclick="replayAction('next')" title="Coup suivant">&gt;</button>
+                    <button onclick="replayAction('end')" title="Fin de partie">&gt;|</button>
+                    <div style="width: 10px;"></div>
+                    <button onclick="replayAction('rotate')" title="Rotation Vue">↕</button>
+                    <button onclick="replayAction('hint')" title="Indice IA (Analyse)" style="background-color: #ff9800;">💡</button>
+                    <button onclick="exitReplayMode()" title="Quitter Relecture" style="background-color: #f44336; margin-left:10px;">X</button>
+                    <!-- Quick Export (Save Comments) -->
+                    <button onclick="exportGameAction()" title="Exporter PGN (Sauvegarder les commentaires)" style="background-color: #673ab7; margin-left:5px;">💾</button>
+                </div>
+                
+                <!-- Bandeau FEN Extraction -->
+                <div style="width: 100%; max-width: 600px; display: flex; gap: 5px;">
+                    <input type="text" id="replayFenDisplay" readonly placeholder="Position FEN..."
+                        style="flex: 1; padding: 8px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.3); color: #fff; font-family: monospace; font-size: 0.8em; text-align: center; cursor: copy;"
+                        title="Cliquez pour copier le FEN">
+                </div>
+                
+                <!-- Zone Commentaire -->
+                <div id="replayCommentDisplay" onclick="editCurrentReplayComment()" title="Cliquez pour modifier le commentaire de ce coup" 
+                    style="width: 100%; max-width: 600px; min-height: 30px; padding: 8px; color: #b39ddb; font-style: italic; text-align: center; font-size: 0.9em; cursor: pointer; border-radius: 4px; border: 1px dashed rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center;">
+                </div>
+            </div>
+        </div>
+
+        <div class="side-panel right-panel"
+            style="display: flex; flex-direction: column; justify-content: flex-start; align-items: center; gap: 20px; padding: 10px;">
+            <div id="scoreboard" class="captures-container">
+            </div>
+            <!-- Panneau d'Emprise Gorgone (sous les effectifs, centré - Dominique Forlot) -->
+            <div id="gorgon-details-panel" class="gorgon-details-panel">
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal des Règles -->
+    <div id="rulesModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="toggleRules()">&times;</span>
+            <h2>Règles de TRIAGÔN</h2>
+
+            <div class="rules-body">
+                <h3>🎯 But du Jeu</h3>
+                <p>Le premier joueur qui capture <strong>tous les exemplaires</strong> d'un type de pièce adverse (tous
+                    les Cônes, OU tous les Cubes, OU toutes les Boules) gagne la partie.</p>
+
+                <h3>♟️ Déplacement</h3>
+                <p>Toute pièce mobile peut atteindre par bond toute case à <strong>1 ou 2 pas</strong> de sa position initiale dans les 6 directions hexagonales, qu'elle cible cette case <strong>directement ou indirectement par rebond sur un mur du plateau</strong> (en double dépilement depuis la couronne périphérique <code>K3</code>/<code>K4</code>). Le saut par-dessus une pièce est autorisé.</p>
+
+                <h3>⚔️ Interactions (Triangulaire & Mnémotechnique A-B-C)</h3>
+                <div class="interaction-grid">
+                    <div class="interaction-column">
+                        <h4>💥 Capture (Élimination — Ordre A ➔ B ➔ C ➔ A)</h4>
+                        <p><strong>A</strong> (Cube) capture <strong>B</strong> (Boule)</p>
+                        <p><strong>B</strong> (Boule) capture <strong>C</strong> (Cône)</p>
+                        <p><strong>C</strong> (Cône) capture <strong>A</strong> (Cube)</p>
+                    </div>
+                    <div class="interaction-column">
+                        <h4>🛡️ Recouvrement (Immobilisation — Cycle inverse)</h4>
+                        <p><strong>A</strong> (Cube) couvre <strong>C</strong> (Cône)</p>
+                        <p><strong>C</strong> (Cône) couvre <strong>B</strong> (Boule)</p>
+                        <p><strong>B</strong> (Boule) couvre <strong>A</strong> (Cube)</p>
+                    </div>
+                </div>
+
+                <h3>🗝️ Spécial</h3>
+                <ul>
+                    <li><strong>Double Capture (Cannibalisme)</strong> : Si vous capturez une pile ennemie, vous gagnez
+                        la pièce du dessus ET celle du dessous !</li>
+                    <li><strong>Recouvrement Allié</strong> : Vous pouvez couvrir vos propres pièces pour les protéger
+                        (renforcement et formation d'Imagos).</li>
+                </ul>
+
+                <h3 style="color: #69f0ae;">🌿 La Mobilité en Bloc : L'Endosymbiose</h3>
+                <p>La puissance de transport a été assimilée directement par la physiologie des piles :</p>
+                <ul>
+                    <li><strong>Déplacement en Bloc (« - », « x »)</strong> : Toute <strong>triple pile</strong> (Imago, Hydre, Gorgone ou Protée) peut se déplacer ou capturer solidairement <em>en bloc</em> à portée de sa pièce sommitale. Une pile double (<strong>Nymphe</strong>) ne bouge jamais en bloc : elle <em>stagne ou dépile</em>.</li>
+                    <li><strong>Dépilement Sélectif (« - », « x », « | », « ↔ »)</strong> : Le joueur peut choisir à tout moment de ne détacher que la pièce sommitale. Pour recouvrir ou permuter avec un clone, seul le sommet dépile.</li>
+                    <li><strong>Double Dépilement Télescopique (« ≡ »)</strong> : Une triple pile aux deux étages supérieurs alliés (<strong>Imago</strong> ou <strong>Hydre</strong>) peut se déployer en un coup sur un même axe : le <em>sommet</em> bondit à 2 pas (pas, capture ou recouvrement) tandis que l'<em>étage médian</em> avance à 1 pas (pas, capture, recouvrement ou échange), la base demeurant sur place.</li>
+                    <li><strong>Rebond sur le Mur-Miroir K4 (« * »)</strong> : En double dépilement depuis la couronne périphérique (<code>K3</code>/<code>K4</code>), la pièce sommitale peut rebondir en angle sur le bord du plateau, rétablissant la symétrie spatiale du plateau.</li>
+                    <li><strong>Le Duel de Surface (« ↔ ») &amp; Règle du Ko</strong> : Toute permutation de clones concerne <em>exclusivement les sommets de pile</em> (les bases et captifs demeurent scellés sur leur case) et interdit le contre-échange immédiat au demi-coup suivant.</li>
+                </ul>
+
+                <h3 style="color: #ffd700;">⚜️ L'Imago & La Métamorphose Autonome</h3>
+                <p>Triple pile purement monocolore (Cône + Cube + Sphère alliés) :</p>
+                <ul>
+                    <li><strong>Métamorphose sur place (« = »)</strong> : L'Imago peut permuter cycliquement ses 3 étages ([PVO], [OPV], [VOP]) par une mue stationnaire sans déplacement pour changer d'arme active !</li>
+                    <li><strong>Repos compensateur (« µ »)</strong> : Un Imago qui vient de se métamorphoser entre en période réfractaire : il ne peut pas se métamorphoser de nouveau au tour suivant de son camp (il doit bouger, dépiler, ou céder le tempo à une autre pièce).</li>
+                    <li><strong>Mur-Miroir K4 (« * »)</strong> : En double dépilement depuis la couronne périphérique (<code>K3</code>/<code>K4</code>), la pièce sommitale peut rebondir sur le bord du plateau pour frapper en angle.</li>
+                    <li><strong>Souveraineté Tactique</strong> : L'Imago peut se déplacer en bloc, dépiler son sommet ou effectuer un double dépilement télescopique (« ≡ »).</li>
+                    <li><strong>Plafond Absolu</strong> : Une case ne peut jamais contenir plus de 3 pièces.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Gestion Sauvegardes -->
+    <div id="saveModal" class="modal">
+        <div class="modal-content" style="max-width: 520px;">
+            <span class="close-btn" onclick="toggleSaveMenu()">&times;</span>
+            <h2>Gestion des Parties</h2>
+
+            <!-- Sélecteur d'Emplacement de Sauvegarde -->
+            <div id="customFolderBar" style="background: rgba(255,255,255,0.06); padding: 8px 12px; border-radius: 8px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; border: 1px dashed rgba(255,255,255,0.25); gap: 8px;">
+                <div style="display: flex; align-items: center; gap: 8px; font-size: 0.82em; overflow: hidden; flex: 1;">
+                    <span style="font-size: 1.3em;">📁</span>
+                    <span id="customFolderNameDisplay" style="color: #bbb; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;" title="Emplacement actuel">Emplacement : Téléchargements</span>
+                </div>
+                <div style="display: flex; gap: 6px;">
+                    <button type="button" onclick="chooseCustomSaveDirectory()" style="background: #3949ab; padding: 5px 10px; font-size: 0.8em; white-space: nowrap; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2); cursor: pointer; color: white;">📁 Choisir dossier...</button>
+                    <button type="button" id="btnResetCustomFolder" onclick="resetCustomSaveDirectory()" style="display: none; background: rgba(255,255,255,0.1); padding: 5px 8px; font-size: 0.8em; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2); cursor: pointer; color: #ff8a80;" title="Réinitialiser vers Téléchargements">✕</button>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 20px; display: flex; gap: 10px;">
+                <input type="text" id="saveNameInput" placeholder="Nom de la sauvegarde..."
+                    style="flex: 1; padding: 10px; border-radius: 5px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.3); color: #fff;">
+                <button onclick="saveGame()" style="background: #4caf50;">Sauvegarder</button>
+            </div>
+
+            <div style="margin-bottom: 20px; display: flex; flex-direction: column; gap: 5px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 15px;">
+                <div style="display: flex; gap: 10px; justify-content: space-between;">
+                    <button onclick="exportGameAction()" style="background: #673ab7; flex: 1;">Exporter (.pgn)</button>
+                    <button onclick="document.getElementById('importFileInput').click()" style="background: #3f51b5; flex: 1;">Importer (.pgn)</button>
+                </div>
+                <small style="color: #aaa; font-size: 0.72em; text-align: center;">Fichiers .pgn ou .txt compatibles avec l'analyseur et le module Replay.</small>
+                <input type="file" id="importFileInput" style="display: none;" accept=".pgn,.txt" onchange="importGameAction(this.files[0])">
+            </div>
+
+            <div id="savesList"
+                style="max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;">
+                <!-- Liste générée par JS -->
+                <div style="text-align: center; color: #aaa; padding: 20px;">Aucune sauvegarde trouvée.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Configuration Pendule -->
+    <div id="clockModal" class="modal">
+        <div class="modal-content" style="max-width: 400px;">
+            <span class="close-btn" onclick="toggleClockMenu()">&times;</span>
+            <h2>⏱️ Configuration Pendule</h2>
+
+            <div style="margin-bottom: 20px;">
+                <label style="display: flex; align-items: center; cursor: pointer; margin-bottom: 15px;">
+                    <input type="checkbox" id="clockEnabled" style="transform: scale(1.5); margin-right: 10px;">
+                    <span style="font-size: 1.1em;">Activer la Pendule</span>
+                </label>
+
+                <div style="margin-bottom: 15px;">
+                    <label>Temps par Joueur (minutes) :</label>
+                    <input type="number" id="clockTime" value="10" min="1" max="600"
+                        style="width: 100%; padding: 8px; margin-top: 5px; background: rgba(0,0,0,0.3); border: 1px solid #555; color: white; border-radius: 4px;">
+                </div>
+
+                <div style="margin-bottom: 15px;">
+                    <label>Incrément par coup (secondes) :</label>
+                    <input type="number" id="clockIncrement" value="5" min="0" max="600"
+                        style="width: 100%; padding: 8px; margin-top: 5px; background: rgba(0,0,0,0.3); border: 1px solid #555; color: white; border-radius: 4px;">
+                    <small style="color: #aaa;">(Ajouté APRES chaque coup joué)</small>
+                </div>
+            </div>
+
+            <button onclick="saveClockSettings()" style="width: 100%; background: #2196f3; padding: 10px;">Appliquer et
+                Nouvelle Partie</button>
+        </div>
+    </div>
+
+    <!-- Modal Configuration du But (Ligne du Styx) -->
+    <div id="goalModal" class="modal" style="display: none;">
+        <div class="modal-content" style="max-width: 440px;">
+            <span class="close-btn" onclick="toggleGoalMenu()">&times;</span>
+            <h2>🎯 But de la Partie (Styx)</h2>
+
+            <p style="color: #d1c4e9; font-size: 0.88em; line-height: 1.45; margin-bottom: 15px;">
+                Par défaut, le but de captures égale l'effectif initial de chaque famille (<strong id="goalDefaultDisplay" style="color: #ffca28;">5</strong> pièces). Vous pouvez moduler ce but pour une partie rapide, un format Blitz aux prises ou un défi tactique.
+            </p>
+
+            <div style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.15); border-radius: 14px; padding: 16px; margin-bottom: 15px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                    <span style="font-weight: 600; color: #ffca28; font-size: 0.95em;">Captures requises :</span>
+                    <span id="goalValueDisplay" style="font-family: monospace; font-size: 1.5em; font-weight: bold; color: #fff; background: rgba(255,202,40,0.2); border: 1px solid #ffca28; border-radius: 8px; padding: 2px 14px;">5</span>
+                </div>
+                
+                <input type="range" id="goalSlider" min="1" max="10" value="5"
+                    style="width: 100%; cursor: pointer; accent-color: #ffca28; margin-bottom: 14px;"
+                    oninput="updateGoalModalSlider(this.value)">
+
+                <!-- Presets rapides -->
+                <div style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;">
+                    <button type="button" class="btn-secondary" onclick="setGoalModalValue(1)" style="padding: 4px 8px; font-size: 0.75em;" title="1 seule capture suffit ! Toutes les pièces sont royales.">⚡ Mort Subite (1)</button>
+                    <button type="button" class="btn-secondary" onclick="setGoalModalValue(2)" style="padding: 4px 8px; font-size: 0.75em;" title="Partie éclair ultra-tendue.">⚔️ Blitz (2)</button>
+                    <button type="button" class="btn-secondary" onclick="setGoalModalValue(3)" style="padding: 4px 8px; font-size: 0.75em;" title="Format court dynamique.">🥊 Court (3)</button>
+                    <button type="button" class="btn-secondary" onclick="resetGoalModalToDefault()" style="padding: 4px 8px; font-size: 0.75em; background: rgba(103,58,183,0.5);" title="Rétablir le but par défaut (égal à l'effectif initial)">🏆 Standard</button>
+                </div>
+            </div>
+
+            <div id="goalModalWarning" style="display: none; color: #ff80ab; font-size: 0.8em; margin-bottom: 12px; background: rgba(255,0,64,0.15); padding: 8px 10px; border-radius: 6px; border: 1px solid rgba(255,64,128,0.3); line-height: 1.35;">
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <button onclick="applyGoalSettings()" style="flex: 1; background: linear-gradient(135deg, #00897b, #00bfa5); color: white; padding: 11px; font-weight: bold; border-radius: 8px; border: none; cursor: pointer; font-size: 0.95em;">
+                    Appliquer le But
+                </button>
+                <button onclick="toggleGoalMenu()" class="btn-secondary" style="padding: 11px 16px; border-radius: 8px;">
+                    Fermer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Fin de Partie -->
+    <div id="gameEndModal" class="modal" style="display: none; z-index: 2000;">
+        <div class="modal-content"
+            style="max-width: 500px; text-align: center; border: 2px solid rgba(255, 215, 0, 0.3);">
+            <div id="endGameIcon" style="font-size: 4rem; margin-bottom: 10px;">🏆</div>
+            <h2 id="endGameTitle"
+                style="color: #ffca28; font-size: 2rem; margin-bottom: 10px; text-transform: uppercase;">Victoire !</h2>
+            <p id="endGameMessage" style="font-size: 1.2rem; margin-bottom: 30px; line-height: 1.5; color: #e0e0e0;">
+            </p>
+
+            <div style="display: flex; gap: 15px; justify-content: center;">
+                <button onclick="closeGameEndModal()" class="btn-secondary" style="flex: 1; max-width: 200px;">Fermer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Nulle & Abandon -->
+    <div id="drawResignModal" class="modal" style="display: none; z-index: 2500;">
+        <div class="modal-content" style="max-width: 440px; text-align: center; border: 1px solid rgba(255, 255, 255, 0.2); background: #1e1e24; box-shadow: 0 10px 30px rgba(0,0,0,0.8);">
+            <span class="close-btn" onclick="closeDrawResignModal()">&times;</span>
+            <div style="font-size: 2.5rem; margin-bottom: 10px;">⚖️</div>
+            <h2 id="drawResignTitle" style="color: #ffd700; margin-bottom: 8px;">Clôture de Partie</h2>
+            <p id="drawResignDesc" style="color: #ccc; font-size: 0.95em; margin-bottom: 24px; line-height: 1.4;">
+                C'est le tour des <strong id="drawResignTurn">Blancs</strong>.<br>Quelle décision souhaitez-vous prendre ?
+            </p>
+
+            <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 15px;">
+                <button onclick="confirmClaimDraw()" style="background: linear-gradient(135deg, #0288d1, #29b6f6); color: white; padding: 12px; font-size: 1em; border-radius: 6px; font-weight: bold; cursor: pointer; border: none; display: flex; align-items: center; justify-content: center; gap: 10px;">
+                    <span style="font-size: 1.3em;">🤝</span> Conclure la Nulle (Partie Nulle)
+                </button>
+                <button onclick="confirmResign()" style="background: linear-gradient(135deg, #c62828, #e53935); color: white; padding: 12px; font-size: 1em; border-radius: 6px; font-weight: bold; cursor: pointer; border: none; display: flex; align-items: center; justify-content: center; gap: 10px;">
+                    <span style="font-size: 1.3em;">🏳️</span> Déclarer Forfait (Abandon)
+                </button>
+            </div>
+
+            <button onclick="closeDrawResignModal()" class="btn-secondary" style="width: 100%; padding: 8px; font-size: 0.9em; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);">
+                Reprendre la partie
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal Proposition de Nulle Théorique (Tablebase IA) -->
+    <div id="theoreticalDrawModal" class="modal" style="display: none; z-index: 2600;">
+        <div class="modal-content" style="max-width: 500px; text-align: center; border: 1px solid rgba(41, 182, 246, 0.45); background: #1e1e24; box-shadow: 0 12px 35px rgba(0,0,0,0.85);">
+            <span class="close-btn" onclick="declineTheoreticalDraw()">&times;</span>
+            <div style="font-size: 2.8rem; margin-bottom: 6px;">🤝</div>
+            <div id="theoDrawBadge" style="display: inline-block; background: rgba(2, 136, 209, 0.25); border: 1px solid rgba(41, 182, 246, 0.5); color: #81d4fa; font-size: 0.78em; font-weight: bold; padding: 3px 10px; border-radius: 12px; margin-bottom: 8px; letter-spacing: 0.5px;">
+                TABLEBASE ANALYTIQUE [112 vs 111]
+            </div>
+            <h2 id="theoDrawTitle" style="color: #ffd700; margin-bottom: 8px; font-size: 1.35rem;">L'IA vous propose la Nulle !</h2>
+            <p id="theoDrawFormula" style="color: #fff; font-weight: bold; font-size: 0.98em; margin-bottom: 10px; background: rgba(255,255,255,0.06); padding: 7px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.12);">
+            </p>
+            <p id="theoDrawDesc" style="color: #ccc; font-size: 0.88em; margin-bottom: 20px; line-height: 1.45; text-align: left; background: rgba(0,0,0,0.3); padding: 10px 12px; border-radius: 6px; border-left: 3px solid #29b6f6;">
+            </p>
+
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                <button onclick="acceptTheoreticalDraw()" style="background: linear-gradient(135deg, #0288d1, #29b6f6); color: white; padding: 12px; font-size: 1em; border-radius: 6px; font-weight: bold; cursor: pointer; border: none; display: flex; align-items: center; justify-content: center; gap: 10px;">
+                    <span style="font-size: 1.25em;">🤝</span> Accepter la Nulle (1/2 - 1/2)
+                </button>
+                <button onclick="declineTheoreticalDraw()" class="btn-secondary" style="width: 100%; padding: 10px; font-size: 0.92em; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.22); color: #e0e0e0; cursor: pointer; border-radius: 6px;">
+                    ⚔️ Continuer le combat (Tenter l'impossible)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal du Rubicon (Sceau de Légalité) -->
+    <div id="rubiconModal" class="modal" style="display: none; z-index: 2500;">
+        <div class="modal-content" style="max-width: 460px; text-align: center; border: 1px solid rgba(255, 193, 7, 0.4); background: #1e1e24; box-shadow: 0 10px 30px rgba(0,0,0,0.8);">
+            <span class="close-btn" onclick="closeRubiconModal()">&times;</span>
+            <div style="font-size: 2.5rem; margin-bottom: 10px;">⚖️</div>
+            <h2 style="color: #ffd700; margin-bottom: 8px;">Franchir le Rubicon ?</h2>
+            <p style="color: #ccc; font-size: 0.95em; margin-bottom: 20px; line-height: 1.45;">
+                Invoquer l'Oracle d'analyse pendant une partie active <strong>brisera le Sceau de Légalité</strong> (mode Ironman).<br><br>
+                Une fois brisé, les conseils et l'analyse exhaustive seront libres pour tout le reste de la partie, mais celle-ci sera marquée comme <em>Partie Assistée</em>.
+            </p>
+
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px;">
+                <button onclick="confirmBreakRubicon()" style="background: linear-gradient(135deg, #ff9800, #f57c00); color: white; padding: 12px; font-size: 1em; border-radius: 6px; font-weight: bold; cursor: pointer; border: none; display: flex; align-items: center; justify-content: center; gap: 10px;">
+                    <span>⚔️</span> Franchir le Rubicon (Débloquer l'Aide)
+                </button>
+                <button onclick="closeRubiconModal()" class="btn-secondary" style="width: 100%; padding: 10px; font-size: 0.95em; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);">
+                    <span>🛡️</span> Préserver le Sceau (Refuser l'Aide)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Panneau Latéral d'Analyse Exhaustive (Non bloquant, zéro flou du plateau) -->
+    <div id="exhaustiveAnalysisModal" class="analysis-side-panel" style="display: none;">
+        <div class="analysis-panel-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.15); padding-bottom: 10px; margin-bottom: 10px;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="font-size: 1.4rem;">💡</span>
+                    <h2 id="analysisModalTitle" style="color: #ffd700; margin: 0; font-size: 1.15rem; font-weight: 700;">Analyse Exhaustive</h2>
+                </div>
+                <span class="close-btn" onclick="closeExhaustiveAnalysisModal()" title="Fermer le panneau" style="font-size: 1.5rem; cursor: pointer; color: #bbb; line-height: 1;">&times;</span>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: rgba(0,0,0,0.35); padding: 8px 12px; border-radius: 6px; margin-bottom: 8px; font-size: 0.85em;">
+                <div id="analysisModalSubtitle" style="color: #b39ddb; font-weight: 500;">Prêt</div>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                    <label for="analysisDepthSelect" style="color: #ccc; font-size: 0.85em;">Prof. :</label>
+                    <select id="analysisDepthSelect" onchange="onAnalysisDepthChange(this.value)" style="padding: 3px 6px; border-radius: 4px; background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.25); cursor: pointer; font-size: 0.85em;">
+                        <option value="2">Profondeur 2</option>
+                        <option value="3" selected>Profondeur 3 😕</option>
+                        <option value="4">Profondeur 4</option>
+                        <option value="5">Profondeur 5 🙂</option>
+                        <option value="6">Profondeur 6</option>
+                        <option value="7">Profondeur 7 😏</option>
+                        <option value="8">Profondeur 8</option>
+                        <option value="9">Profondeur 9 😉</option>
+                        <option value="10">Profondeur 10 (Finales)</option>
+                        <option value="11">Profondeur 11 (Finales)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Barre de progression de recherche asynchrone -->
+            <div id="analysisProgressBarContainer" style="display: none; margin-bottom: 8px;">
+                <div class="analysis-progress-bar">
+                    <div id="analysisProgressBarFill" class="analysis-progress-fill" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px;">
+                <button id="btnCopyAnalysis" onclick="copyAnalysisToClipboard()" class="btn-secondary" style="display: flex; align-items: center; gap: 6px; padding: 5px 12px; font-size: 0.8em; background: rgba(103, 58, 183, 0.5); border: 1px solid rgba(179, 157, 219, 0.4);">
+                    <span>📋</span> <span id="btnCopyAnalysisLabel">Copier la liste</span>
+                </button>
+                <span id="analysisBestMoveHighlight" style="font-weight: bold; color: #69f0ae; font-size: 0.85em; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></span>
+            </div>
+
+            <div id="analysisResultsContainer" style="flex: 1; overflow-y: auto; background: rgba(0,0,0,0.4); border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); padding: 6px; user-select: text;">
+                <!-- Table ou liste injectée ici -->
+            </div>
+
+            <div style="margin-top: 10px; display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 0.75em; color: #777;">Plateau actif en arrière-plan</span>
+                <button onclick="closeExhaustiveAnalysisModal()" class="btn-secondary" style="padding: 6px 14px; font-size: 0.85em;">Fermer</button>
+            </div>
+        </div>
+    </div>
+
+    
+<!--  Approche traditionnelle du programme -->
+<script src="src/scenarios.js?v=canon-abc-1"></script>
+<script src="src/constants.js?v=canon-abc-1"></script>
+<script src="src/utils.js?v=bestiaire-glyphes-v6"></script>
+<script src="src/board.js?v=miroir-k4-v2"></script>
+<script src="src/audio.js?v=double-unstack-sfx-v1"></script>
+<script src="src/storage.js?v=20261220-meta-ref-v1"></script>
+<script src="src/pgn.js?v=20261220-meta-ref-v2"></script>
+<script src="src/engine.js?v=20261220-meta-ref-v1"></script>
+<script src="src/wasm/hexatrium_core.js?v=20261222-petrif-ui-v1"></script>
+<script src="src/wasm_client.js?v=20261220-meta-ref-v1"></script>
+<script src="src/ai.js?v=20261222-petrif-ui-v1"></script>
+<script src="src/ui.js?v=20261220-meta-ref-v1"></script>
+<script src="src/main.js?v=20261220-meta-ref-v4"></script>
+<!--  Fin de l'approche traditionnelle -->
+
+
+</body>
+
+</html>
